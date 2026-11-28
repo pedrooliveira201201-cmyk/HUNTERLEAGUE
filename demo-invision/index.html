@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head><meta name="robots" content="noindex,nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Invision Comunicação Visual</title>
+<meta name="description" content="Fachadas, letra caixa, placas, adesivos e plotagem em Uberlândia. Projeto 3D antes de produzir, fabricação própria e instalação profissional.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap">
+<style>
+/* VOICE: loja de comunicação visual de Uberlândia, clara e confiante, com acabamento de empresa de tecnologia
+   IDEA: vitrine de gráfica online (estrutura da GIV) com a cara da Invision
+   PICTURE: banner em carrossel com as fachadas entregues, sobre grade técnica sutil
+   COLOUR and TYPE: branco e cinza quente, laranja Invision #E8500A, preto só no rodapé; Montserrat
+   LAYOUT: faixa, cabeçalho com busca, categorias, banner, números, grade de categorias, vitrines, rodapé */
+:root{color-scheme:light;--surface:#FFFFFF;--field:#F4F3F1;--hdr:rgba(255,255,255,.9);--imbg:linear-gradient(160deg,#F3F7F8,#E6EDEF);--logo2:#3A3632;--bg:#F7F6F4;--card:#FFFFFF;--line:#E7E4E0;--ink:#16161A;--soft:#4E4A46;--mute:#77716B;--blk:#0E0E10;--or:#E8500A;--or2:#FF6A1A;--ordk:#B83F05;--tint:#FFF2EA;--pet:#0F2A33;--pet2:#17404C;--steel:#3E5A66;--neu:#EDF2F3;--r:16px;--sh:0 1px 2px rgba(20,16,12,.05),0 8px 24px rgba(20,16,12,.06)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:150px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Montserrat,Arial,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit}img{display:block;max-width:100%}
+h1,h2,h3{line-height:1.12;margin:0;text-wrap:balance;letter-spacing:-.02em}
+h1{font-size:clamp(28px,3.6vw,42px);font-weight:800}
+h2{font-size:clamp(22px,2.4vw,30px);font-weight:800}
+h3{font-size:16px;font-weight:700;letter-spacing:-.01em}
+p{margin:0}
+[hidden]{display:none!important}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:clamp(16px,4vw,32px)}
+.sec{padding-block:clamp(36px,5.5vw,72px)}
+.promo{background:var(--pet);color:#D9D5D0;font-size:13px;font-weight:600;padding:8px 14px;display:flex;justify-content:center;gap:10px;align-items:center;flex-wrap:wrap;text-align:center}
+.promo b{color:var(--or2)}
+.live{width:8px;height:8px;border-radius:50%;background:#2BD67B;box-shadow:0 0 0 0 rgba(43,214,123,.6);animation:ping 2s infinite}
+@keyframes ping{70%{box-shadow:0 0 0 8px rgba(43,214,123,0)}100%{box-shadow:0 0 0 0 rgba(43,214,123,0)}}
+header{position:sticky;top:0;z-index:30;background:var(--hdr);backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--line)}
+.hdr{display:flex;align-items:center;gap:clamp(12px,2.5vw,28px);min-height:76px;padding-block:10px}
+.logo{display:flex;align-items:center;text-decoration:none;flex:none}
+.logo svg{height:46px;width:auto}
+.search{flex:1;display:flex;position:relative;max-width:620px}
+.search input{width:100%;min-height:46px;border-radius:12px;border:1.5px solid var(--line);padding:0 46px 0 16px;font:15px Montserrat,Arial,sans-serif;background:var(--field);color:var(--ink);transition:border-color .2s,background .2s}
+.search input:focus{background:var(--surface);border-color:var(--or);outline:0}
+.search svg{position:absolute;right:13px;top:11px;width:22px;height:22px;color:var(--mute)}
+.sres{position:absolute;left:0;right:0;top:52px;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--sh);overflow:hidden}
+.sres a{display:block;padding:12px 16px;text-decoration:none;border-bottom:1px solid var(--line);font-weight:600}
+.sres a:hover{background:var(--tint)}
+.acts{display:flex;gap:4px;align-items:center;margin-left:auto}
+.act{display:flex;align-items:center;gap:8px;text-decoration:none;font-size:14px;font-weight:600;padding:10px 12px;border-radius:10px;color:var(--soft)}
+.act svg{width:22px;height:22px;color:var(--steel)}
+.act:hover{background:var(--neu);color:var(--ink)}
+.cats{border-top:1px solid var(--line)}
+.cats .wrap{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 92%,transparent)}
+.cats .wrap::-webkit-scrollbar{display:none}
+.cats a{flex:none;text-decoration:none;color:var(--soft);font-size:14px;font-weight:600;padding:13px 12px;border-bottom:2px solid transparent}
+.cats a:hover,.cats a.on{color:var(--ink);border-bottom-color:var(--or)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 24px;border-radius:12px;border:2px solid var(--or);background:var(--or);color:#fff;font:700 15px Montserrat,Arial,sans-serif;text-decoration:none;cursor:pointer;transition:transform .15s,background .2s,box-shadow .2s}
+.btn:hover{background:var(--or2);border-color:var(--or2);box-shadow:0 8px 20px rgba(232,80,10,.28);transform:translateY(-1px)}
+.btn.ghost{background:var(--surface);color:var(--ink);border-color:var(--line)}
+.btn.ghost:hover{border-color:var(--ink);box-shadow:none}
+.btn.wide{width:100%}
+:focus-visible{outline:3px solid var(--or2);outline-offset:2px}
+.hero{position:relative;margin-top:clamp(16px,3vw,28px)}
+.track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;border-radius:20px;scrollbar-width:none;box-shadow:var(--sh)}
+.track::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:start;position:relative;height:clamp(300px,38vw,460px);background:#0E0E10;overflow:hidden;margin:0}
+.slide img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.slide::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,20,25,.72) 0%,rgba(8,20,25,.35) 38%,rgba(8,20,25,0) 62%)}
+.slide .tx{position:absolute;z-index:1;left:clamp(18px,4vw,52px);top:50%;transform:translateY(-50%);width:min(520px,calc(100% - 36px));display:flex;flex-direction:column;gap:12px;color:#fff;text-shadow:0 2px 18px rgba(0,0,0,.55)}
+.kick{display:inline-flex;align-self:flex-start;gap:8px;align-items:center;color:#fff;font-weight:700;font-size:12px;letter-spacing:.08em;text-shadow:none;border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:5px 12px;background:rgba(255,255,255,.1)}
+.slide h2{font-size:clamp(26px,3.6vw,46px);color:#fff}
+.slide p{color:#C9C5C0;font-size:15px}
+.hnav{position:absolute;top:50%;transform:translateY(-70%);width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:#111;font-size:22px;cursor:pointer;z-index:2;box-shadow:var(--sh)}
+.hnav.l{left:-14px}.hnav.r{right:-14px}
+.dots{display:flex;gap:8px;justify-content:center;margin-top:14px}
+.dots button{width:8px;height:8px;border-radius:4px;border:0;background:#CFCAC4;cursor:pointer;padding:0;transition:width .25s}
+.dots button.on{width:28px;background:var(--or)}
+.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:12px;border-radius:20px;margin-top:clamp(28px,4vw,44px);background:linear-gradient(120deg,#0F2A33 0%,#17404C 55%,#5A2A12 130%)}
+.nums div{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:20px 22px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.nums b{display:block;font-size:clamp(26px,3vw,34px);font-weight:800;letter-spacing:-.02em;color:#fff}
+.nums b span{color:var(--or2)}
+.nums small{color:#B9CBD1;font-size:13px;font-weight:600}
+.head{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:22px}
+.head p{color:var(--mute);font-size:15px;margin-top:6px}
+.head a{font-weight:700;color:var(--ordk);text-decoration:none;font-size:15px}
+.head a:hover{text-decoration:underline}
+.ic{width:56px;height:56px;border-radius:14px;background:var(--neu);display:grid;place-items:center;color:var(--steel);flex:none}
+.ic svg{width:30px;height:30px}
+.tiles{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:14px}
+#vit-top{grid-template-columns:repeat(4,minmax(0,1fr))}
+.tile{text-decoration:none;display:flex;flex-direction:column;gap:10px;text-align:center;font-weight:700;font-size:14px;line-height:1.3}
+.tile .sq{aspect-ratio:1;border-radius:var(--r);overflow:hidden;background:var(--surface);border:1px solid var(--line);display:grid;place-items:center;transition:transform .2s,box-shadow .2s,border-color .2s}
+.tile:hover .sq{transform:translateY(-3px);box-shadow:var(--sh);border-color:#BFD0D6}
+.tile .sq img{width:100%;height:100%;object-fit:cover}
+.tile .sq .ic{width:64%;height:64%;border-radius:22%}
+.tile .sq .ic svg{width:52%;height:52%}
+.vit{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px}
+.pc{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;text-decoration:none;display:flex;flex-direction:column;transition:transform .2s,box-shadow .2s}
+.pc:hover{transform:translateY(-3px);box-shadow:var(--sh)}
+.pc .im{aspect-ratio:1;background:var(--imbg);display:grid;place-items:center}
+.pc .im img{width:100%;height:100%;object-fit:cover}
+.pc .im .ic{width:42%;height:42%;border-radius:24%;background:var(--surface);box-shadow:var(--sh)}
+.pc .im .ic svg{width:52%;height:52%}
+.pc .bd{padding:16px 18px 18px;display:flex;flex-direction:column;gap:6px;flex:1}
+.pc .cat{font-size:11px;font-weight:700;color:var(--steel);text-transform:uppercase;letter-spacing:.06em}
+.pc .sp{font-size:13px;color:var(--mute)}
+.pc .pr{margin-top:auto;padding-top:10px;border-top:1px solid var(--line);font-weight:700;font-size:14px;display:flex;justify-content:space-between;gap:8px}
+.pc .pr span{color:var(--or)}
+.srv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.srv>div{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:20px;display:flex;gap:14px;align-items:center}
+.srv small{display:block;color:var(--mute);font-size:13px;line-height:1.4}
+.port{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px}
+.ptf{margin:0;background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;transition:box-shadow .2s}
+.ptf:hover{box-shadow:var(--sh)}
+.ptf img{width:100%;aspect-ratio:4/3;object-fit:cover;background:#0E0E10}
+.ptf figcaption{padding:14px 18px}
+.ptf small{color:var(--mute)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{min-height:44px;padding:0 16px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font:600 14px Montserrat,Arial,sans-serif;cursor:pointer;transition:border-color .15s,background .15s}
+.chip:hover{border-color:#F2C7AE}
+.chip.on{border-color:var(--or);background:var(--tint);color:var(--ordk)}
+.prod{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,52px);align-items:start}
+.gal{position:sticky;top:150px}
+.gal .main{aspect-ratio:1;border-radius:20px;overflow:hidden;background:var(--imbg);border:1px solid var(--line);display:grid;place-items:center}
+.gal .main img{width:100%;height:100%;object-fit:cover}
+.gal .main .ic{width:40%;height:40%;border-radius:24%;background:var(--surface);box-shadow:var(--sh)}
+.gal .main .ic svg{width:50%;height:50%}
+.gal .th{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+.gal .th button{width:76px;height:76px;padding:0;border-radius:12px;overflow:hidden;border:2px solid var(--line);cursor:pointer;background:#000}
+.gal .th button.on{border-color:var(--or)}
+.gal .th img{width:100%;height:100%;object-fit:cover}
+.box{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:clamp(20px,3.2vw,32px);display:grid;gap:20px;box-shadow:var(--sh)}
+.crumb{font-size:13px;color:var(--mute)}.crumb a{color:var(--ordk);text-decoration:none}
+label,.lbl{font-weight:700;font-size:14px;display:block;margin-bottom:8px}
+input,select,textarea{width:100%;min-height:48px;padding:10px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font:16px Montserrat,Arial,sans-serif}
+input:focus,select:focus,textarea:focus{border-color:var(--or);outline:0;box-shadow:0 0 0 4px rgba(232,80,10,.12)}
+textarea{min-height:100px}
+input[type=file]{padding:8px;font-size:14px;color:var(--mute);cursor:pointer}
+input[type=file]::file-selector-button{margin-right:12px;border:0;border-radius:9px;background:var(--tint);color:var(--ordk);font:700 14px Montserrat,Arial,sans-serif;padding:9px 14px;cursor:pointer}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.check{display:flex;gap:10px;align-items:flex-start;font-weight:500;font-size:14px;color:var(--soft);margin:0}
+.check input{width:20px;min-height:20px;margin-top:2px;accent-color:var(--or);box-shadow:none}
+.hint{font-size:13px;color:var(--mute)}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.thumbs img{width:64px;height:64px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+.err{color:#B3261E;font-size:14px;font-weight:600}
+.ok{border:1.5px solid var(--or);border-radius:16px;padding:22px;background:var(--tint);display:grid;gap:12px}
+.perks{display:grid;gap:8px;font-size:14px;color:var(--soft)}
+.perks div{display:flex;gap:10px;align-items:center}
+.perks svg{width:18px;height:18px;color:var(--steel);flex:none}
+.info{display:grid;gap:12px}
+.info div{padding:16px 18px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.info small{display:block;color:var(--mute);font-size:13px}
+.map{min-height:300px;border:1.5px dashed #D4CFC9;border-radius:20px;display:grid;place-items:center;color:var(--mute);text-align:center;padding:20px;background:var(--surface);background-image:radial-gradient(#E4DFD9 1px,transparent 1px);background-size:18px 18px}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,40px);align-items:start}
+.view{display:none}.view.on{display:block}
+.wa{position:fixed;right:18px;bottom:18px;z-index:40;width:58px;height:58px;border-radius:50%;background:#25D366;display:grid;place-items:center;box-shadow:0 8px 24px rgba(0,0,0,.25);transition:transform .2s}
+.wa:hover{transform:scale(1.06)}
+.wa svg{width:30px;height:30px}
+footer{background:linear-gradient(180deg,#0F2A33,#0A1C22);color:#B5B0AA;font-size:14px;margin-top:clamp(36px,5vw,64px)}
+.fcols{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:32px;padding-block:48px}
+footer h3{color:#fff;margin-bottom:12px;font-size:15px}
+footer a{display:block;text-decoration:none;padding:4px 0}footer a:hover{color:var(--or2)}
+footer p{line-height:1.8}
+.seals{display:flex;gap:10px;flex-wrap:wrap;border-top:1px solid rgba(255,255,255,.1);padding-block:18px}
+.seals span{display:inline-flex;gap:8px;align-items:center;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:6px 14px;font-size:13px}
+.seals svg{width:16px;height:16px;color:#7FD3E6}
+.legal{border-top:1px solid rgba(255,255,255,.1);padding-block:16px 90px;font-size:13px;color:#7D7872}
+.rv{animation:up .5s ease-out both}
+@keyframes up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+/* painel */
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.row{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1.3fr) minmax(0,1fr) auto;gap:12px;align-items:center;padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.row small{color:var(--mute);display:block;font-size:13px}
+.st{font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;border:1px solid var(--line);white-space:nowrap}
+.st.novo{border-color:var(--or);color:var(--ordk);background:var(--tint)}.st.fechado{border-color:#2E9E6B;color:#1F7A50}.st.perdido{color:var(--mute)}
+.det{grid-column:1/-1;display:grid;gap:10px;border-top:1px solid var(--line);padding-top:12px}
+
+.btn.glow{box-shadow:0 0 0 1px rgba(232,80,10,.35),0 8px 26px rgba(232,80,10,.32)}
+.btn.glow:hover{box-shadow:0 0 0 1px rgba(255,106,26,.5),0 10px 32px rgba(255,106,26,.45)}
+.box{box-shadow:0 0 0 1px rgba(232,80,10,.10),0 24px 50px rgba(15,42,51,.10)}
+.stp{display:grid;gap:10px}
+.stp-bar{height:6px;border-radius:3px;background:var(--neu);overflow:hidden}
+.stp-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--pet2),var(--or));border-radius:3px;transition:width .35s}
+.stp-lb{display:flex;gap:6px;justify-content:space-between;font-size:12px;font-weight:600;color:var(--mute)}
+.stp-lb .on{color:var(--ink)}.stp-lb .done{color:var(--steel)}
+.qnav{display:flex;gap:10px}.qnav .btn{flex:1}
+.sum{display:grid;gap:2px;background:var(--neu);border-radius:14px;padding:14px 16px}
+.sum div{display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:6px 0;border-bottom:1px solid rgba(62,90,102,.12)}
+.sum div:last-child{border-bottom:0}
+.sum small{color:var(--mute);font-size:13px}.sum b{font-size:14px}
+.lnk{border:0;background:none;color:var(--ordk);font:600 13px Montserrat,Arial,sans-serif;cursor:pointer;padding:4px}
+.proof{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;font-size:13px;color:var(--soft);background:var(--neu);border-radius:12px;padding:10px 14px;text-align:center}
+.okic{width:46px;height:46px;border-radius:50%;background:var(--or);color:#fff;display:grid;place-items:center}.okic svg{width:26px;height:26px}
+.mbar{display:none}
+.pill{display:inline-flex;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--steel);background:var(--neu);border-radius:999px;padding:6px 12px}
+.ba-wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:clamp(20px,4vw,48px);align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:clamp(20px,3.5vw,40px)}
+.ba{position:relative;border-radius:16px;overflow:hidden;aspect-ratio:4/3;background:#000;user-select:none}
+.ba img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ba-top{position:absolute;inset:0}
+.ba-line{position:absolute;top:0;bottom:0;width:3px;margin-left:-1.5px;background:var(--surface);box-shadow:0 0 12px rgba(0,0,0,.4);pointer-events:none}
+.ba-line span{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:42px;height:42px;border-radius:50%;background:var(--hdr);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);display:grid;place-items:center;font-weight:800;color:var(--pet);font-size:14px}
+.ba-tag{position:absolute;top:12px;font-size:12px;font-weight:700;color:#fff;background:rgba(15,42,51,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:5px 10px}
+.ba-tag.l{left:12px}.ba-tag.r{right:12px}
+.ba input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0;min-height:0}
+.ptf{cursor:zoom-in}
+.inside{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:18px}
+.inside .ptf img{aspect-ratio:4/5}
+.inside-txt{background:linear-gradient(160deg,#0F2A33,#17404C);color:#fff;border-radius:var(--r);padding:26px;display:flex;flex-direction:column;gap:14px}
+.inside-txt .pill{background:rgba(255,255,255,.12);color:#fff;align-self:flex-start}
+.inside-txt ol{margin:0;padding:0;list-style:none;counter-reset:k;display:grid;gap:12px}
+.inside-txt li{counter-increment:k;display:grid;grid-template-columns:34px 1fr;column-gap:10px;font-size:14px;color:#B9CBD1}
+.inside-txt li::before{content:counter(k);grid-row:span 2;width:30px;height:30px;border-radius:9px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);display:grid;place-items:center;font-weight:700;color:#fff}
+.inside-txt li b{color:#fff;font-size:15px}
+@media(max-width:860px){.inside{grid-template-columns:1fr 1fr}.inside-txt{grid-column:1/-1}}
+.lb{position:fixed;inset:0;z-index:60;background:rgba(11,31,38,.6);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);display:grid;place-items:center;padding:16px}
+.lb-box{position:relative;width:min(960px,100%);background:var(--surface);border-radius:20px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.4)}
+.lb-box img{width:100%;max-height:72vh;object-fit:contain;background:#0B1F26}
+.lb-cap{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;padding:16px 20px}
+.lb-cap small{display:block;color:var(--mute)}
+.lb-x{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(15,42,51,.5);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff;font-size:24px;cursor:pointer}
+@media(max-width:860px){.ba-wrap{grid-template-columns:1fr}.on-prod .mbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:45;gap:12px;align-items:center;justify-content:space-between;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--hdr);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid var(--line)}.mbar small{display:block;color:var(--mute);font-size:12px}.on-prod .wa{bottom:84px}.on-prod footer .legal{padding-bottom:120px}.slide .tx{top:auto;bottom:18px;transform:none}.slide::after{background:linear-gradient(0deg,rgba(8,20,25,.8) 0%,rgba(8,20,25,.3) 45%,rgba(8,20,25,0) 70%)}}
+@media(max-width:640px){.sum div{grid-template-columns:1fr auto}.sum small{grid-column:1/-1}.stp-lb span:not(.on){display:none}}
+@media(max-width:1024px){.tiles{grid-template-columns:repeat(5,minmax(0,1fr))}.srv{grid-template-columns:repeat(2,minmax(0,1fr))}.fcols{grid-template-columns:1fr 1fr}.hnav.l{left:8px}.hnav.r{right:8px}.act span{display:none}}
+@media(max-width:860px){.prod,.split{grid-template-columns:1fr}.gal{position:static}.nums{grid-template-columns:repeat(2,minmax(0,1fr))}.row{grid-template-columns:1fr 1fr}}
+@media(max-width:640px){#vit-top{grid-template-columns:repeat(2,minmax(0,1fr))}.hdr{flex-wrap:wrap;gap:10px;min-height:0}.search{order:3;flex-basis:100%;max-width:none}.logo svg{height:40px}.two{grid-template-columns:1fr}.vit,.port{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.tiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.tile{font-size:12px}.pc .bd{padding:12px}.pc .pr{flex-direction:column;gap:0;font-size:13px}.srv{grid-template-columns:1fr}.row{grid-template-columns:1fr}.hnav{display:none}.fcols{grid-template-columns:1fr}.nums div{padding:16px}.box{border-radius:16px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+:root[data-theme=dark]{color-scheme:dark;--bg:#0D1315;--card:#151C1F;--surface:#151C1F;--field:#10171A;--line:#26323A;--ink:#EEF1F2;--soft:#B6C0C5;--mute:#8E999F;--neu:#1B262B;--steel:#9EC0CB;--tint:#2B1B12;--ordk:#FF8A50;--hdr:rgba(13,19,21,.86);--imbg:linear-gradient(160deg,#18252A,#111A1D);--logo2:#D6D1CB;--sh:0 1px 2px rgba(0,0,0,.4),0 10px 28px rgba(0,0,0,.35)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0D1315;--card:#151C1F;--surface:#151C1F;--field:#10171A;--line:#26323A;--ink:#EEF1F2;--soft:#B6C0C5;--mute:#8E999F;--neu:#1B262B;--steel:#9EC0CB;--tint:#2B1B12;--ordk:#FF8A50;--hdr:rgba(13,19,21,.86);--imbg:linear-gradient(160deg,#18252A,#111A1D);--logo2:#D6D1CB;--sh:0 1px 2px rgba(0,0,0,.4),0 10px 28px rgba(0,0,0,.35)}}
+.logo .sub{fill:var(--logo2)}
+.thm{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--steel);display:grid;place-items:center;cursor:pointer;flex:none}
+.thm svg{width:20px;height:20px}.thm .sun{display:none}
+:root[data-theme=dark] .thm .sun{display:block}:root[data-theme=dark] .thm .moon{display:none}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .thm .sun{display:block}:root:not([data-theme=light]) .thm .moon{display:none}}
+.err{color:#D9443A}
+.lb-box{background:var(--surface)}
+.box{box-shadow:0 0 0 1px rgba(232,80,10,.12),0 24px 50px rgba(0,0,0,.12)}
+
+/* ===== ajuste fino mobile/tablet ===== */
+@media(min-width:641px) and (max-width:1024px){.slide{height:clamp(340px,52vw,460px)}.vit{grid-template-columns:repeat(3,minmax(0,1fr))}.port{grid-template-columns:repeat(3,minmax(0,1fr))}#vit-top{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}#vit-top .pc .pr{flex-direction:column;align-items:flex-start;gap:2px;font-size:13px}#vit-top .pc .bd{padding:12px 14px}.fcols{grid-template-columns:1fr 1fr 1fr}.fcols>:first-child{grid-column:1/-1}.gal .main{max-height:460px}body[data-v=servico] .wa{display:none}.nums b{font-size:28px}}
+@media(min-width:861px) and (max-width:1024px){#vit-top{grid-template-columns:repeat(4,minmax(0,1fr))}.gal{top:130px}}
+@media(max-width:860px){.gal .main{aspect-ratio:4/3}.gal .th button{width:64px;height:64px}.on-prod main,.on-prod .view.on{padding-bottom:12px}}
+@media(max-width:640px){
+body{font-size:15px}
+h1{font-size:28px;line-height:1.15}h2{font-size:22px;line-height:1.2}
+.sec{padding-block:32px}
+.promo{font-size:11.5px;padding:7px 12px;line-height:1.35}
+.hdr{flex-wrap:wrap;gap:10px 8px;padding-block:10px 12px}
+.logo svg{height:34px;width:auto}
+.acts{gap:2px}
+.act{padding:9px}.act svg{width:21px;height:21px}
+.acts .act[href="#contato"]{display:none}
+.search input{min-height:44px;font-size:14px}
+.cats a{font-size:13px;padding:11px 10px}
+.hero{margin-top:14px}
+.slide{height:min(118vw,460px);border-radius:inherit}
+.slide img{object-position:center 30%}
+.slide .tx{left:16px;right:16px;width:auto;bottom:16px;gap:8px}
+.slide .tx .kick{font-size:10px;padding:4px 10px;letter-spacing:.06em}
+.slide h2{font-size:24px;line-height:1.12}
+.slide p{font-size:13px}
+.slide .btn{min-height:44px;padding:0 18px;font-size:14px;align-self:flex-start}
+.dots{margin-top:12px}
+.nums{gap:8px;padding:8px;border-radius:16px;margin-top:22px}
+.nums div{padding:12px 14px;border-radius:12px}
+.nums b{font-size:24px}
+.nums small{font-size:11.5px;line-height:1.3;display:block}
+.tiles{gap:14px 10px}
+.tile{font-size:12px;gap:7px;line-height:1.25}
+.vit,.port,#vit-top{gap:10px}
+.pc .bd{padding:10px 12px 12px;gap:3px}
+.pc .cat{display:none}
+.pc h3,.pc b{font-size:15px;line-height:1.2}
+.pc .sp{font-size:12px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pc .pr{flex-direction:column;align-items:flex-start;gap:1px;font-size:12.5px;padding-top:8px}
+.ptf figcaption{padding:10px 12px;font-size:14px;line-height:1.25}
+.port .ptf figcaption small,#port-home .ptf figcaption small{display:none}
+.port .ptf figcaption br{display:none}
+.inside .ptf figcaption small{display:block;font-size:12px}
+.gal .th{gap:8px}.gal .th button{width:56px;height:56px;border-radius:10px}
+.box{padding:18px 16px}
+.chip{font-size:13px}
+.wa{width:50px;height:50px;right:14px;bottom:14px}.wa svg{width:26px;height:26px}
+body[data-v=servico] .wa,body[data-v=orcamento] .wa,body[data-v=painel] .wa,body[data-v=contato] .wa{display:none}
+.fcols{grid-template-columns:1fr 1fr;gap:26px 18px;padding-block:36px}
+.fcols>:first-child{grid-column:1/-1}
+.fcols>:nth-child(4){grid-column:1/-1}
+footer .legal{font-size:12px}
+}
+@media(max-width:380px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}.slide h2{font-size:22px}.nums b{font-size:22px}.logo svg{height:30px}}
+</style>
+</head>
+<body>
+<div class="promo"><span><span class="live" aria-hidden="true" style="display:inline-block;margin-right:8px;vertical-align:middle"></span>Atendimento online · orçamento em até <b>24h úteis</b> · projeto 3D antes de produzir</span></div>
+<header>
+<div class="wrap hdr">
+<a class="logo" href="#inicio" aria-label="Invision Comunicação Visual, início"><svg viewBox="0 0 230 64" role="img" aria-label="Invision Comunicação Visual"><circle cx="18" cy="11" r="8.5" fill="#E8500A"/><path d="M10 26q0-5 5-5h6q5 0 5 5v30q0 6-6 6h-4q-6 0-6-6z" fill="#E8500A"/><text x="40" y="40" font-family="Montserrat,Arial,sans-serif" font-size="31" font-weight="700" fill="#E8500A" letter-spacing="-0.5">Invision</text><text x="41" y="57" font-family="Montserrat,Arial,sans-serif" font-size="9.2" font-weight="600" class="sub" fill="#3A3632" letter-spacing="2.6">COMUNICAÇÃO VISUAL</text></svg></a>
+<div class="search"><input id="q" type="search" placeholder="O que você precisa? Ex.: letra caixa" aria-label="Buscar serviço"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><div class="sres" id="sres" hidden></div></div>
+<div class="acts">
+<a class="act" href="#contato"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><span>Contato</span></a>
+<a class="act" href="#painel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>Painel</span></a>
+<button class="thm" id="thm" type="button" aria-label="Alternar modo claro e escuro"><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+<a class="act" href="#orcamento"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h4"/></svg><span>Orçamento</span></a>
+</div>
+</div>
+<nav class="cats" aria-label="Categorias"><div class="wrap" id="cats"></div></nav>
+</header>
+
+<main>
+<section class="view" id="v-inicio"><div class="wrap">
+<div class="hero"><div class="track" id="track" tabindex="0" aria-label="Destaques"></div>
+<button class="hnav l" id="prev" aria-label="Anterior">‹</button><button class="hnav r" id="next" aria-label="Próximo">›</button>
+<div class="dots" id="dots"></div></div>
+<div class="nums rv"><div><b>+5 <span>anos</span></b><small>de mercado em Uberlândia</small></div><div><b>+500</b><small>projetos entregues</small></div><div><b>+300</b><small>clientes atendidos</small></div><div><b>24<span>h</span></b><small>para responder o orçamento</small></div></div>
+<div class="sec"><div class="head"><div><h2>Encontre o que sua empresa precisa</h2><p>Do letreiro ao cartão de visita, tudo feito aqui em Uberlândia.</p></div></div><div class="tiles" id="tiles"></div></div>
+<div class="sec" style="padding-top:0"><div class="head"><div><h2>Mais pedidos</h2><p>Escolha, mande a medida e receba o orçamento no WhatsApp.</p></div><a href="#servicos">Ver todos os serviços ›</a></div><div class="vit" id="vit-top"></div></div>
+<div class="sec" style="padding-top:0"><div class="srv"><div class="rv"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:28px;height:28px"><path d="M12 3 4 7.5v9L12 21l8-4.5v-9z" fill="currentColor" fill-opacity=".18"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg></span><p><b>Projeto 3D</b><small>você aprova antes de produzir</small></p></div><div class="rv"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:28px;height:28px"><path d="M3 20V10l5-3v3l5-3v3l5-3v13z" fill="currentColor" fill-opacity=".18"/><path d="M3 20h18M7 16h2M12 16h2"/></svg></span><p><b>Fabricação própria</b><small>controle do começo ao fim</small></p></div><div class="rv"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:28px;height:28px"><path d="M14.5 5.5a4 4 0 0 0 4.9 4.9L13 16.8 7.2 11z" fill="currentColor" fill-opacity=".18"/><path d="M7.2 11 3 15.2V21h5.8L13 16.8"/></svg></span><p><b>Instalação profissional</b><small>equipe própria em Uberlândia</small></p></div><div class="rv"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:28px;height:28px"><path d="M4.5 19.5 5.6 16A8 8 0 1 1 8 18.4z" fill="currentColor" fill-opacity=".18"/><path d="M9 10.5h6M9 13.5h4"/></svg></span><p><b>Orçamento no WhatsApp</b><small>resposta em até 24h úteis</small></p></div></div></div>
+<div class="sec" style="padding-top:0"><div class="ba-wrap"><div><span class="pill">Projeto 3D × resultado real</span><h2 style="margin:14px 0 12px">Você vê a fachada pronta antes de produzir</h2><p style="color:var(--soft)">Arraste a barra para comparar. Todo projeto da Invision começa no desenho, antes de ir para a fábrica.</p><div class="chips" id="bapick" style="margin-top:18px"><button class="chip on" data-ba="0">VM Autocenter · 3D × real</button><button class="chip" data-ba="1">Ana Clara · antes × depois</button></div><a class="btn glow" href="#fachadas" style="margin-top:22px">Quero um projeto assim</a></div>
+<div class="ba" id="ba"><img id="baimg2" src="img/vm-real.jpg" alt="Fachada da VM Autocenter instalada"><div class="ba-top" id="batop"><img id="baimg1" src="img/vm-3d.jpg" alt="Projeto 3D da fachada da VM Autocenter"></div><div class="ba-line" id="baline"><span>‹ ›</span></div><span class="ba-tag l" id="bal">Projeto 3D</span><span class="ba-tag r" id="bar">Resultado real</span><input type="range" min="0" max="100" value="50" id="barange" aria-label="Comparar projeto 3D e resultado real"></div></div></div>
+<div class="sec" style="padding-top:0"><div class="head"><div><h2>Por dentro da Invision</h2><p>Fabricação própria e equipe própria: quem projeta é quem instala.</p></div><a href="#sobre">Conheça a Invision ›</a></div>
+<div class="inside"><figure class="ptf" data-lb="7" tabindex="0" role="button" aria-label="Ampliar bastidores da produção"><img src="img/producao.jpg" alt="Impressora de grande formato imprimindo a lona da VM Autocenter"><figcaption><b>Produção</b><br><small>Impressão em alta resolução, materiais premium</small></figcaption></figure><figure class="ptf" data-lb="6" tabindex="0" role="button" aria-label="Ampliar instalação"><img src="img/equipe.jpg" alt="Instalador da Invision fixando logotipo em relevo na parede"><figcaption><b>Instalação</b><br><small>Equipe própria cuida de cada detalhe</small></figcaption></figure><div class="inside-txt"><span class="pill">Como trabalhamos</span><ol><li><b>Planejamento</b> medida e projeto 3D</li><li><b>Produção</b> fabricação própria</li><li><b>Impressão</b> alta resolução</li><li><b>Instalação</b> equipe Invision</li><li><b>Acabamento</b> entrega no prazo</li></ol></div></div></div>
+<div class="sec" style="padding-top:0"><div class="head"><h2>Projetos entregues</h2><a href="#portfolio">Ver portfólio completo ›</a></div><div class="port" id="port-home"></div></div>
+</div></section>
+
+<section class="view" id="v-servicos"><div class="wrap sec"><div class="head"><h1>Todos os serviços</h1><p class="hint">Comunicação visual em Uberlândia e região</p></div><div class="vit" id="vit-all"></div></div></section>
+
+<section class="view" id="v-servico"><div class="wrap sec" id="prod"></div></section>
+
+<section class="view" id="v-portfolio"><div class="wrap sec"><div class="head"><h1>Portfólio</h1><p class="hint">Fachadas e letreiros entregues em Uberlândia e região</p></div><div class="chips" id="filt" style="margin-bottom:18px"></div><div class="port" id="port-all"></div></div></section>
+
+<section class="view" id="v-orcamento"><div class="wrap sec"><div class="split"><div><p class="crumb"><a href="#inicio">Início</a> › Orçamento</p><h1 style="margin:10px 0 14px">Pedir orçamento</h1><p class="hint" style="font-size:15px">Escolha o serviço e mande o que souber. Se não souber a medida, a Invision mede na visita.</p></div><div class="box" id="q-gen"></div></div></div></section>
+
+<section class="view" id="v-sobre"><div class="wrap sec split">
+<div><h1>Sobre a Invision</h1><p style="color:var(--soft);margin-top:16px">Há mais de 5 anos a Invision cria fachadas, letreiros e comunicação visual para empresas de Uberlândia e região. Cada projeto começa com o desenho em 3D, passa pela fabricação própria e termina com a instalação feita pela nossa equipe. Mais de 500 projetos e 300 clientes atendidos.</p></div>
+<div style="display:grid;gap:16px;grid-template-columns:1fr 1fr"><figure class="ptf" data-lb="6" tabindex="0" role="button" aria-label="Ampliar instalação"><img src="img/equipe.jpg" alt="Instalador da Invision fixando logotipo em relevo"><figcaption><b>Equipe própria</b></figcaption></figure><figure class="ptf" data-lb="7" tabindex="0" role="button" aria-label="Ampliar produção"><img src="img/producao.jpg" alt="Impressão em grande formato na fábrica"><figcaption><b>Fabricação própria</b></figcaption></figure><figure class="ptf" style="grid-column:1/-1;cursor:default"><img src="img/motivos.jpg" alt="Peça da Invision: 5 motivos para investir em uma fachada profissional: aumenta a visibilidade, transmite profissionalismo, valoriza a marca, atrai clientes e diferencia da concorrência" style="aspect-ratio:1;object-fit:contain"><figcaption><b>5 motivos para investir em uma fachada profissional</b></figcaption></figure></div>
+</div></section>
+
+<section class="view" id="v-contato"><div class="wrap sec split">
+<div><h1>Contato</h1><div class="info" style="margin-top:18px">
+<div><small>Comercial</small><a href="https://wa.me/5534997620706" target="_blank" rel="noopener">Maiara · 34 99762-0706</a></div><div><small>Técnico</small><a href="https://wa.me/5534997628906" target="_blank" rel="noopener">Michael · 34 99762-8906</a></div>
+<div><small>Atendimento</small>Segunda a sexta, das 8h às 18h</div><div><small>Redes</small>Instagram e Facebook: @invisioncv</div></div></div>
+<div class="map">Mapa do Google com o endereço da Invision<br><small>entra na versão final</small></div>
+</div></section>
+
+<section class="view" id="v-painel"><div class="wrap sec" id="adm"></div></section>
+</main>
+
+<div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="Foto do portfólio"><div class="lb-box"><button class="lb-x" id="lbx" aria-label="Fechar">×</button><img id="lbimg" alt=""><div class="lb-cap"><div><b id="lbt"></b><small id="lbd"></small></div><a class="btn glow" id="lbgo" href="#orcamento">Quero uma assim</a></div></div></div>
+<footer><div class="wrap">
+<div class="fcols">
+<div><div style="height:52px;margin-bottom:14px"><svg style="height:52px;width:auto" viewBox="0 0 230 64" role="img" aria-label="Invision Comunicação Visual"><circle cx="18" cy="11" r="8.5" fill="#E8500A"/><path d="M10 26q0-5 5-5h6q5 0 5 5v30q0 6-6 6h-4q-6 0-6-6z" fill="#E8500A"/><text x="40" y="40" font-family="Montserrat,Arial,sans-serif" font-size="31" font-weight="700" fill="#E8500A" letter-spacing="-0.5">Invision</text><text x="41" y="57" font-family="Montserrat,Arial,sans-serif" font-size="9.2" font-weight="600" fill="#CFCAC4" letter-spacing="2.6">COMUNICAÇÃO VISUAL</text></svg></div><p>Fachadas, letreiros e comunicação visual em Uberlândia e região.</p></div>
+<div><h3>Serviços</h3><div id="fsvc"></div></div>
+<div><h3>Institucional</h3><a href="#sobre">Sobre a Invision</a><a href="#portfolio">Portfólio</a><a href="#orcamento">Orçamento</a><a href="#contato">Contato</a></div>
+<div><h3>Atendimento</h3><p>Segunda a sexta, 8h às 18h</p><p>Comercial: 34 99762-0706</p><p>Técnico: 34 99762-8906</p><p>@invisioncv</p></div>
+</div>
+<div class="seals"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Qualidade garantida</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Acabamento premium</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Entrega no prazo</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Uberlândia e região</span></div>
+<div class="legal">Invision Comunicação Visual · Demonstração feita pela CALLNET</div>
+</div></footer>
+<a class="wa" id="wafloat" href="https://wa.me/5534997620706?text=Ol%C3%A1%2C%20Invision!%20Vim%20pelo%20site%20e%20quero%20um%20or%C3%A7amento." target="_blank" rel="noopener" aria-label="Falar com a Invision no WhatsApp"><svg viewBox="0 0 24 24" fill="#fff"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.7a2.7 2.7 0 0 0 1.8-1.3 2.2 2.2 0 0 0 .2-1.3c-.1-.1-.3-.2-.5-.3z"/></svg></a>
+
+<script>
+{
+const IC={fachada:'<path d="M3 10.5 12 4l9 6.5" /><path d="M5 9.5V20h14V9.5"/><rect x="8" y="12" width="8" height="3" rx=".6" fill="currentColor" fill-opacity=".18"/><path d="M10 20v-3h4v3"/>',luz:'<path d="M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.2h5c0-.9.4-1.7 1.1-2.2A6 6 0 0 0 12 3z" fill="currentColor" fill-opacity=".18"/><path d="M9.5 19h5M10.5 21.5h3"/>',letra:'<path d="M4 19 9.5 5h1L16 19" /><path d="M6.4 13.5h7.2"/><rect x="16.5" y="6" width="4" height="13" rx="1" fill="currentColor" fill-opacity=".18"/>',placa:'<rect x="3" y="4.5" width="18" height="11" rx="2" fill="currentColor" fill-opacity=".18"/><path d="M12 15.5v5M8 20.5h8M7 9h10M7 12h6"/>',carro:'<path d="M3.5 16.5v-4l2-5h10.5l3.5 5h1v4" /><path d="M3.5 12.5h17" /><rect x="5.5" y="8" width="9" height="4" rx=".5" fill="currentColor" fill-opacity=".18" stroke="none"/><circle cx="7.5" cy="17" r="2"/><circle cx="16.5" cy="17" r="2"/>',adesivo:'<path d="M5 4h10l4 4v12H5z" fill="currentColor" fill-opacity=".18"/><path d="M15 4v4h4"/><path d="M8.5 15.5c1.5 1.3 5.5 1.3 7 0"/><circle cx="9.5" cy="11" r=".6" fill="currentColor"/><circle cx="14.5" cy="11" r=".6" fill="currentColor"/>',folder:'<path d="M3 5.5 9 3.5l6 2 6-2v15l-6 2-6-2-6 2z" /><path d="M9 3.5v15" /><path d="M15 5.5v15"/><path d="M9 3.5l6 2v15l-6-2z" fill="currentColor" fill-opacity=".18" stroke="none"/>',cartao:'<rect x="3" y="6" width="18" height="12" rx="2" fill="currentColor" fill-opacity=".18"/><path d="M7 10.5h6M7 13.5h4"/><circle cx="16.5" cy="12" r="1.6"/>',ideia:'<path d="M14.5 4.5l5 5L9 20H4v-5z" fill="currentColor" fill-opacity=".18"/><path d="M12.5 6.5l5 5"/>'};
+const svgI=k=>'<span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+IC[k]+'</svg></span>';
+const S=[
+{id:'fachadas',kw:'acm lona frente loja fachada',n:'Fachadas',i:'fachada',d:'Fachadas em ACM e em lona, do projeto 3D à instalação.',sp:'Lona ou ACM · sob medida',esc:['Lona','ACM'],f:['medida']},
+{id:'letra-caixa',kw:'letreiro letra relevo luminoso iluminada 3d logo',n:'Letra caixa',i:'letra',d:'Letras em relevo, com ou sem iluminação, direta ou indireta.',sp:'Com ou sem iluminação · sob medida',esc:['Com iluminação','Sem iluminação'],f:['medida']},
+{id:'fachadas-iluminosas',kw:'luminoso led neon luz letreiro noite',n:'Fachadas iluminosas',i:'luz',d:'Fachadas e letreiros com LED para a sua empresa aparecer também à noite.',sp:'LED · sob medida',f:['medida']},
+{id:'placas',kw:'placa sinalizacao sinalização identificacao',n:'Placas',i:'placa',d:'Placas de identificação, sinalização e fachada.',sp:'Sob medida · qualquer quantidade',f:['medida','qtd']},
+{id:'adesivos',kw:'adesivo vinil etiqueta vitrine recorte',n:'Adesivos',i:'adesivo',d:'Adesivos personalizados com corte preciso e acabamento profissional.',sp:'Recorte ou impresso · sob medida',f:['medida','qtd']},
+{id:'plotagem-de-veiculos',kw:'carro moto frota envelopamento veiculo veículo',n:'Plotagem de veículos',i:'carro',d:'Seu carro ou sua frota viram propaganda rodando pela cidade.',sp:'Carros, utilitários e frotas',f:['veiculo']},
+{id:'folder',kw:'panfleto flyer impresso',n:'Folder',i:'folder',d:'Folders para apresentar o seu serviço e conquistar clientes.',sp:'Criação e impressão',f:['qtd']},
+{id:'cartao-de-visita',kw:'cartao cartão cartoes impresso',n:'Cartão de visita',i:'cartao',d:'Cartões com acabamento que causa boa impressão.',sp:'Criação e impressão',f:['qtd']},
+{id:'projetos-personalizados',kw:'ideia personalizado diferente projeto',n:'Projetos personalizados',i:'ideia',d:'Tem uma ideia diferente? Conte para a gente e a gente projeta.',sp:'Do zero, com projeto 3D',f:['desc']}];
+const DEF_PORT=[
+{img:'img/madalozzo-wide.jpg',t:'Madalozzo Seguros',s:'fachadas-iluminosas',d:'Fachada e letreiro em LED',fase:''},
+{img:'img/ana-depois.jpg',t:'Ana Clara Makeup',s:'fachadas',d:'Fachada nova, do zero',fase:'antes e depois'},
+{img:'img/paopizza.jpg',t:'Panificadora Pão & Pizza',s:'letra-caixa',d:'Fachada com letra caixa iluminada',fase:''},
+{img:'img/rjhouse.jpg',t:'RJ House',s:'letra-caixa',d:'Logotipo em letras 3D',fase:''},
+{img:'img/cambara.jpg',t:'Cambará Residence',s:'letra-caixa',d:'Letra caixa com luz indireta',fase:''},
+{img:'img/vm.jpg',t:'VM Autocenter',s:'fachadas',d:'Projeto 3D e resultado real',fase:'antes e depois'},
+{img:'img/equipe.jpg',t:'Logotipo em relevo',s:'letra-caixa',d:'Instalação feita pela equipe Invision',fase:''},
+{img:'img/producao.jpg',t:'Bastidores da produção',s:'fachadas',d:'Impressão em alta resolução na fábrica própria',fase:''}];
+const ST=['novo','em contato','visita marcada','orçado','fechado','perdido'];
+const K='invision-demo-v3';
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const seed=()=>({wa:'5534997620706',port:DEF_PORT.slice(),ped:[
+{id:1,data:'2026-11-23T10:12',nome:'Carla Mendes',tel:'34 99811-2040',svc:'letra-caixa',esc:'Com iluminação',med:'3,0 × 0,6 m',end:'Santa Mônica',fotos:[],st:'novo',obs:'',ex:1},
+{id:2,data:'2026-11-22T15:40',nome:'Oficina do Zé',tel:'34 99122-7781',svc:'fachadas',esc:'ACM',med:'6,0 × 1,2 m',end:'Tibery',fotos:[],st:'visita marcada',obs:'Visita na quinta, 14h',ex:1},
+{id:3,data:'2026-11-20T09:05',nome:'Studio Bela',tel:'34 99654-3310',svc:'adesivos',esc:'',med:'não sei',qtd:'20',end:'Centro',fotos:[],st:'orçado',obs:'',ex:1}]});
+let db;try{db=JSON.parse(localStorage.getItem(K))||seed()}catch(e){db=seed()}
+if(!db.wa||(db.wa==='5534997628906'&&!db.waOk))db.wa='5534997620706';
+const waFloat=()=>{const f=document.getElementById('wafloat');if(f)f.href='https://wa.me/'+db.wa+'?text='+encodeURIComponent('Olá, Invision! Vim pelo site e quero um orçamento.')};waFloat();
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(db))}catch(e){}};
+const sv=id=>S.find(s=>s.id===id);
+const $=id=>document.getElementById(id);
+const photo=id=>db.port.find(p=>p.s===id);
+const pic=(s,cls)=>{const p=photo(s.id);return p?`<img src="${esc(p.img)}" alt="${esc(s.n)}: ${esc(p.t)}" loading="lazy">`:svgI(s.i)};
+$('cats').innerHTML='<a href="#servicos">Todos os serviços</a>'+S.map(s=>`<a href="#${s.id}">${s.n}</a>`).join('')+'<a href="#portfolio">Portfólio</a>';
+$('fsvc').innerHTML=S.map(s=>`<a href="#${s.id}">${s.n}</a>`).join('');
+const pcard=s=>`<a class="pc" href="#${s.id}"><div class="im">${pic(s)}</div><div class="bd"><span class="cat">${photo(s.id)?'Projetos entregues':'Sob encomenda'}</span><h3>${s.n}</h3><span class="sp">${s.sp}</span><span class="pr">Orçamento grátis <span>Ver opções →</span></span></div></a>`;
+const pcards=list=>list.length?list.map(p=>`<figure class="ptf" data-lb="${db.port.indexOf(p)}" tabindex="0" role="button" aria-label="Ampliar ${esc(p.t)}"><img src="${esc(p.img)}" alt="${esc(p.t)}, ${esc(p.d)}" loading="lazy"><figcaption><b>${esc(p.t)}</b><br><small>${esc(sv(p.s)?.n||'')} · ${esc(p.d)}${p.fase?' · '+esc(p.fase):''}</small></figcaption></figure>`).join(''):'<p class="hint">Ainda não há fotos deste serviço. O painel deixa a Invision adicionar.</p>';
+let cur=0;
+function home(){
+$('track').innerHTML=db.port.slice(0,5).map(p=>`<figure class="slide"><img src="${esc(p.img)}" alt=""><div class="tx"><span class="kick">PROJETO ENTREGUE · UBERLÂNDIA</span><h2>${esc(p.d)}</h2><p>${esc(p.t)}</p><a class="btn glow" href="#${esc(p.s)}" style="align-self:flex-start">Quero uma assim</a></div></figure>`).join('');
+$('dots').innerHTML=db.port.slice(0,5).map((_,i)=>`<button aria-label="Destaque ${i+1}" data-i="${i}"${i===cur?' class="on"':''}></button>`).join('');
+$('tiles').innerHTML=S.map(s=>`<a class="tile" href="#${s.id}"><span class="sq">${pic(s)}</span>${s.n}</a>`).join('');
+$('vit-top').innerHTML=S.slice(0,4).map(pcard).join('');
+$('port-home').innerHTML=pcards(db.port.slice(0,8));}
+$('vit-all').innerHTML=S.map(pcard).join('');
+const goTo=i=>{const t=$('track'),n=Math.min(5,db.port.length);cur=(i+n)%n;t.scrollTo({left:cur*t.clientWidth,behavior:'smooth'});[...$('dots').children].forEach((d,k)=>d.classList.toggle('on',k===cur))};
+$('prev').onclick=()=>goTo(cur-1);$('next').onclick=()=>goTo(cur+1);
+$('dots').onclick=e=>{const b=e.target.closest('[data-i]');if(b)goTo(+b.dataset.i)};
+$('track').addEventListener('keydown',e=>{if(e.key==='ArrowRight')goTo(cur+1);if(e.key==='ArrowLeft')goTo(cur-1)});
+$('track').addEventListener('scroll',()=>{const t=$('track');const i=Math.round(t.scrollLeft/t.clientWidth);if(i!==cur){cur=i;[...$('dots').children].forEach((d,k)=>d.classList.toggle('on',k===cur))}},{passive:true});
+// busca
+$('q').oninput=()=>{const v=$('q').value.trim().toLowerCase();const nrm=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');const w=nrm(v);const r=w?S.filter(s=>nrm(s.n+' '+s.d+' '+s.kw).includes(w)):[];
+$('sres').hidden=!v;$('sres').innerHTML=r.length?r.map(s=>`<a href="#${s.id}">${s.n}</a>`).join(''):'<a href="#projetos-personalizados">Não achou? Conte sua ideia</a>'};
+$('sres').onclick=()=>{$('sres').hidden=true;$('q').value=''};
+let filt='todos';
+function portfolio(){$('filt').innerHTML=['todos',...S.map(s=>s.id)].filter(id=>id==='todos'||db.port.some(p=>p.s===id)).map(id=>`<button class="chip${id===filt?' on':''}" data-f="${id}">${id==='todos'?'Todos':sv(id).n}</button>`).join('');
+$('port-all').innerHTML=pcards(db.port.filter(p=>filt==='todos'||p.s===filt))}
+$('filt').onclick=e=>{const b=e.target.closest('[data-f]');if(b){filt=b.dataset.f;portfolio()}};
+// formulário de orçamento (página do serviço e página geral)
+let fotos=[];
+function shrink(f,max){return new Promise(r=>{const i=new Image();i.onload=()=>{const k=Math.min(1,max/Math.max(i.width,i.height));const c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);r(c.toDataURL('image/jpeg',.7))};i.onerror=()=>r('');i.src=URL.createObjectURL(f)})}
+function quote(box,fixed){fotos=[];let svc=fixed||'',esc1='',qtd='',step=1;const keep={};
+const stash=()=>{['q-l','q-a','q-v','q-d','q-nome','q-tel','q-end'].forEach(id=>{const el=$(id);if(el)keep[id]=el.value.trim()});const ns=$('q-ns');if(ns)keep.ns=ns.checked;const lg=$('q-lgpd');if(lg)keep.lgpd=lg.checked};
+const kv=id=>esc(keep[id]||'');
+const med=()=>keep.ns?'não sei, medir na visita':(keep['q-l']&&keep['q-a']?`${keep['q-l']} × ${keep['q-a']} m`:'');
+const CHK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
+function render(){const s=sv(svc);let h=`<div class="stp"><div class="stp-bar"><i style="width:${Math.round(step*100/3)}%"></i></div><div class="stp-lb">${['O que você precisa','Medidas e fotos','Seus dados'].map((t,i)=>`<span class="${i+1===step?'on':i+1<step?'done':''}">${i+1}. ${t}</span>`).join('')}</div></div>`;
+if(step===1){if(!fixed)h+=`<div><span class="lbl">Serviço *</span><div class="chips">${S.map(x=>`<button type="button" class="chip${x.id===svc?' on':''}" data-s="${x.id}">${x.n}</button>`).join('')}</div></div>`;
+if(s){if(s.esc){esc1=esc1&&s.esc.includes(esc1)?esc1:s.esc[0];h+=`<div><span class="lbl">Tipo</span><div class="chips">${s.esc.map(o=>`<button type="button" class="chip${o===esc1?' on':''}" data-e="${o}">${o}</button>`).join('')}</div></div>`}else esc1='';
+if(s.f.includes('qtd'))h+=`<div><span class="lbl">Quantidade</span><div class="chips">${['1','10','50','100','500','Outra'].map(o=>`<button type="button" class="chip${(o===qtd||(o==='Outra'&&qtd==='a combinar'))?' on':''}" data-q="${o}">${o}</button>`).join('')}</div></div>`;
+if(s.f.includes('veiculo'))h+=`<div><label for="q-v">Tipo e modelo do veículo</label><input id="q-v" placeholder="Ex.: Fiorino 2020" value="${kv('q-v')}"></div>`;
+if(s.f.includes('desc'))h+=`<div><label for="q-d">Conte sua ideia</label><textarea id="q-d">${kv('q-d')}</textarea></div>`;}}
+if(step===2){if(s&&s.f.includes('medida'))h+=`<div><span class="lbl">Medida (largura × altura, em metros)</span><div class="two"><input id="q-l" inputmode="decimal" placeholder="Largura" aria-label="Largura" value="${kv('q-l')}"><input id="q-a" inputmode="decimal" placeholder="Altura" aria-label="Altura" value="${kv('q-a')}"></div><label class="check" style="margin-top:10px"><input type="checkbox" id="q-ns"${keep.ns?' checked':''}> Não sei a medida, prefiro que meçam na visita</label></div>`;else h+=`<p class="hint">Este serviço não precisa de medida. Se tiver uma referência, mande a foto.</p>`;
+h+=`<div><label for="q-end">Endereço e bairro</label><input id="q-end" autocomplete="street-address" value="${kv('q-end')}"></div><div><label for="q-fotos">Fotos do local ou da referência</label><input id="q-fotos" type="file" accept="image/*" multiple><div class="thumbs" id="q-th">${fotos.map(u=>`<img src="${u}" alt="Foto enviada">`).join('')}</div></div>`;}
+if(step===3){const R=[['Serviço',s.n+(esc1?' · '+esc1:''),1]];if(qtd)R.push(['Quantidade',qtd,1]);if(keep['q-v'])R.push(['Veículo',keep['q-v'],1]);if(keep['q-d'])R.push(['Ideia',keep['q-d'],1]);if(med())R.push(['Medida',med(),2]);if(keep['q-end'])R.push(['Endereço',keep['q-end'],2]);R.push(['Fotos',fotos.length?fotos.length+' anexada(s)':'nenhuma',2]);
+h+=`<div class="sum"><span class="lbl" style="margin:0">Resumo do pedido</span>${R.map(([k,v,st])=>`<div><small>${k}</small><b>${esc(v)}</b><button type="button" class="lnk" data-go="${st}">editar</button></div>`).join('')}</div>
+<div class="two"><div><label for="q-nome">Nome *</label><input id="q-nome" autocomplete="name" value="${kv('q-nome')}"></div><div><label for="q-tel">WhatsApp com DDD *</label><input id="q-tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="34 99999-9999" value="${kv('q-tel')}"></div></div>
+<label class="check"><input type="checkbox" id="q-lgpd"${keep.lgpd?' checked':''}> Autorizo a Invision a usar estes dados para responder ao meu pedido de orçamento.</label>`;}
+h+=`<p class="err" id="q-err" hidden></p><div class="qnav">${step>1?'<button type="button" class="btn ghost" data-back>Voltar</button>':''}<button type="button" class="btn glow" ${step<3?'data-next>Continuar':'id="q-send">Pedir orçamento no WhatsApp'}</button></div>`;
+h+=step===3?`<div class="proof"><b>+300 clientes</b> atendidos em Uberlândia e região · resposta em até 24h úteis</div>`:`<div class="perks">${['Orçamento grátis, em até 24h úteis','Não sabe a medida? A Invision mede na visita','Projeto 3D antes de produzir'].map(t=>`<div>${CHK}${t}</div>`).join('')}</div>`;
+box.innerHTML=h;
+const fi=$('q-fotos');if(fi)fi.onchange=async e=>{fotos=[];for(const f of [...e.target.files].slice(0,4))fotos.push(await shrink(f,640));$('q-th').innerHTML=fotos.map(u=>`<img src="${u}" alt="Foto enviada">`).join('')};}
+const fail=t=>{const er=$('q-err');er.textContent=t;er.hidden=false};
+box.onclick=e=>{const b=e.target.closest('button');if(!b)return;
+if(b.dataset.s){svc=b.dataset.s;esc1='';qtd='';stash();render()}
+if(b.dataset.e){esc1=b.dataset.e;stash();render()}
+if(b.dataset.q){qtd=b.dataset.q==='Outra'?'a combinar':b.dataset.q;stash();render()}
+if(b.dataset.go){stash();step=+b.dataset.go;render()}
+if(b.hasAttribute('data-back')){stash();step--;render()}
+if(b.hasAttribute('data-next')){stash();if(step===1&&!svc)return fail('Escolha o serviço para continuar.');step++;render();box.scrollIntoView({block:'start'})}
+if(b.id==='q-send'){stash();const miss=[!keep['q-nome']&&'o nome',(keep['q-tel']||'').replace(/\D/g,'').length<10&&'um WhatsApp com DDD',!keep.lgpd&&'a autorização de uso dos dados'].filter(Boolean);if(miss.length)return fail('Falta: '+miss.join(', ')+'.');send()}};
+function send(){const p={id:Math.max(0,...db.ped.map(x=>x.id))+1,data:new Date().toISOString().slice(0,16),nome:keep['q-nome'],tel:keep['q-tel'],svc,esc:esc1,end:keep['q-end']||'',qtd,vei:keep['q-v']||'',desc:keep['q-d']||'',med:med(),fotos,st:'novo',obs:''};
+db.ped.unshift(p);save();const s=sv(p.svc);
+const L=['Olá, Invision! Quero um orçamento.',`Nome: ${p.nome}`,`Serviço: ${s.n}${p.esc?' ('+p.esc+')':''}`];
+if(p.med)L.push(`Medida: ${p.med}`);if(p.qtd)L.push(`Quantidade: ${p.qtd}`);if(p.vei)L.push(`Veículo: ${p.vei}`);if(p.desc)L.push(`Ideia: ${p.desc}`);if(p.end)L.push(`Endereço: ${p.end}`);if(p.fotos.length)L.push(`Mandei ${p.fotos.length} foto(s) pelo site, pedido nº ${p.id}.`);
+const link='https://wa.me/'+db.wa+'?text='+encodeURIComponent(L.join('\n'));
+box.innerHTML=`<div class="ok"><span class="okic">${CHK}</span><h2>Pedido nº ${p.id} recebido</h2><p>Agora é só abrir o WhatsApp: a mensagem já vai pronta para a Invision.</p><a class="btn glow wide" href="${esc(link)}" target="_blank" rel="noopener">Abrir o WhatsApp</a><p class="hint">Se o WhatsApp não abrir, chame no ${esc(db.wa.replace(/^55(\d\d)(\d{5})(\d{4})$/,'$1 $2-$3'))}.</p><button class="btn ghost wide" type="button" id="q-new">Fazer outro pedido</button></div>`;
+$('q-new').onclick=()=>quote(box,fixed);}
+render();}
+function prod(s){const ph=db.port.filter(p=>p.s===s.id);
+$('prod').innerHTML=`<p class="crumb"><a href="#inicio">Início</a> › <a href="#servicos">Serviços</a> › ${s.n}</p>
+<div class="prod" style="margin-top:14px"><div class="gal"><div class="main" id="gmain">${ph[0]?`<img src="${esc(ph[0].img)}" alt="${esc(ph[0].t)}">`:svgI(s.i)}</div>${ph.length>1?`<div class="th">${ph.map((p,i)=>`<button data-g="${i}"${i?'':' class="on"'} aria-label="${esc(p.t)}"><img src="${esc(p.img)}" alt=""></button>`).join('')}</div>`:''}
+${ph.length?`<p class="hint" style="margin-top:10px">${ph.map(p=>esc(p.t)).join(' · ')}</p>`:''}</div>
+<div class="box"><div><p class="crumb">COMUNICAÇÃO VISUAL EM UBERLÂNDIA</p><h1 style="margin:6px 0 10px">${s.n} em Uberlândia</h1><p style="color:var(--soft)">${s.d} Projeto 3D antes de produzir, fabricação própria e instalação profissional.</p></div><div id="q-prod" style="display:grid;gap:18px"></div></div></div>
+<div class="mbar"><div><b>${s.n}</b><small>Orçamento grátis em até 24h</small></div><button class="btn glow" type="button" id="mgo">Pedir orçamento</button></div>`;
+quote($('q-prod'),s.id);$('mgo').onclick=()=>$('q-prod').scrollIntoView({behavior:'smooth',block:'start'});
+const th=$('prod').querySelector('.th');if(th)th.onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;$('gmain').innerHTML=`<img src="${esc(ph[+b.dataset.g].img)}" alt="${esc(ph[+b.dataset.g].t)}">`;[...th.children].forEach(c=>c.classList.toggle('on',c===b))};}
+// painel
+let logged=false,tab='ped',q='',fst='',open=0;
+function adm(){const A=$('adm');
+if(!logged){A.innerHTML=`<div class="box" style="max-width:420px"><h1>Painel da Invision</h1><div><label for="pw">Senha</label><input id="pw" type="password" autocomplete="current-password"></div><button class="btn" id="enter">Entrar</button><p class="hint">Demonstração: a senha é invision.</p><p class="err" id="pwe" hidden>Senha incorreta.</p></div>`;
+$('enter').onclick=()=>{if($('pw').value==='invision'){logged=true;adm()}else $('pwe').hidden=false};$('pw').onkeydown=e=>{if(e.key==='Enter')$('enter').click()};return}
+const tabs=`<div class="tabs">${[['ped','Pedidos'],['port','Portfólio'],['cfg','Configurações']].map(([k,n])=>`<button class="chip${tab===k?' on':''}" data-t="${k}">${n}</button>`).join('')}</div>`;
+let body='';
+if(tab==='ped'){const list=db.ped.filter(p=>(!fst||p.st===fst)&&(p.nome+p.tel+sv(p.svc).n).toLowerCase().includes(q.toLowerCase()));
+body=`<div class="two"><input id="pq" placeholder="Buscar por nome, telefone ou serviço" value="${esc(q)}"><select id="fst"><option value="">Todos os status</option>${ST.map(s=>`<option${s===fst?' selected':''}>${s}</option>`).join('')}</select></div><p class="hint">${list.length} pedido(s). Os marcados como exemplo são só para a demonstração.</p>`+list.map(p=>`<div class="row"><div><b>${esc(p.nome)}</b> ${p.ex?'<span class="hint">· exemplo</span>':''}<small>${esc(p.tel)} · ${esc(p.end||'sem endereço')}</small></div><div>${esc(sv(p.svc).n)}${p.esc?' · '+esc(p.esc):''}<small>${esc(p.med||'')}${p.qtd?' · '+esc(p.qtd)+' un.':''}</small></div><div><span class="st ${p.st.replace(' ','-')}">${esc(p.st)}</span><small>${esc(p.data.replace('T',' '))}</small></div><button class="chip" data-open="${p.id}">${open===p.id?'Fechar':'Abrir'}</button>${open===p.id?`<div class="det"><div class="two"><div><label for="s-${p.id}">Status</label><select id="s-${p.id}" data-st="${p.id}">${ST.map(s=>`<option${s===p.st?' selected':''}>${s}</option>`).join('')}</select></div><div><label for="o-${p.id}">Observação</label><input id="o-${p.id}" data-obs="${p.id}" value="${esc(p.obs)}"></div></div>${p.vei?`<p>Veículo: ${esc(p.vei)}</p>`:''}${p.desc?`<p>Ideia: ${esc(p.desc)}</p>`:''}${p.fotos.length?`<div class="thumbs">${p.fotos.map(u=>`<img src="${esc(u)}" alt="Foto do pedido">`).join('')}</div>`:'<p class="hint">Sem fotos.</p>'}<a class="btn" href="https://wa.me/55${esc(p.tel.replace(/\D/g,''))}" target="_blank" rel="noopener" style="justify-self:start">Chamar no WhatsApp</a></div>`:''}</div>`).join('');}
+if(tab==='port')body=`<div class="box"><h2>Adicionar foto</h2><div class="two"><input id="pt" placeholder="Cliente ou projeto" aria-label="Cliente ou projeto"><input id="pd" placeholder="O que foi feito" aria-label="O que foi feito"></div><div class="two"><select id="ps" aria-label="Serviço">${S.map(s=>`<option value="${s.id}">${s.n}</option>`).join('')}</select><select id="pf" aria-label="Antes ou depois"><option value="">Foto única</option><option>antes</option><option>depois</option></select></div><input type="file" id="pi" accept="image/*" aria-label="Foto"><button class="btn" id="padd" style="justify-self:start">Adicionar ao portfólio</button><p class="err" id="perr" hidden></p></div><div class="port" style="margin-top:16px">${db.port.map((p,i)=>`<figure class="ptf"><img src="${esc(p.img)}" alt="${esc(p.t)}"><figcaption><b>${esc(p.t)}</b><br><small>${esc(sv(p.s).n)}${p.fase?' · '+esc(p.fase):''}</small><br><button class="chip" style="margin-top:8px" data-del="${i}">Excluir</button></figcaption></figure>`).join('')}</div>`;
+if(tab==='cfg')body=`<div class="box" style="max-width:520px"><div><label for="cw">WhatsApp que recebe os orçamentos (com DDD)</label><input id="cw" value="${esc(db.wa.replace(/^55/,''))}"></div><button class="btn" id="csave" style="justify-self:start">Salvar</button><p class="hint" id="cmsg"></p><button class="btn ghost" id="reset" style="justify-self:start">Voltar os dados da demonstração ao início</button></div>`;
+A.innerHTML=`<div style="display:grid;gap:16px"><div class="head" style="margin:0"><h1>Painel da Invision</h1><button class="btn ghost" id="out">Sair</button></div>${tabs}${body}</div>`;
+$('out').onclick=()=>{logged=false;adm()};
+if(tab==='ped'){$('pq').oninput=e=>{q=e.target.value;adm();$('pq').focus();$('pq').setSelectionRange(q.length,q.length)};$('fst').onchange=e=>{fst=e.target.value;adm()}}
+if(tab==='port')$('padd').onclick=async()=>{const f=$('pi').files[0];if(!f||!$('pt').value.trim()){$('perr').textContent='Escolha a foto e diga o cliente.';$('perr').hidden=false;return}
+db.port.unshift({img:await shrink(f,1000),t:$('pt').value.trim(),d:$('pd').value.trim()||sv($('ps').value).n,s:$('ps').value,fase:$('pf').value});save();adm()};
+if(tab==='cfg'){$('csave').onclick=()=>{const n=$('cw').value.replace(/\D/g,'');if(n.length<10){$('cmsg').textContent='Número incompleto.';return}db.wa='55'+n;db.waOk=1;save();waFloat();$('cmsg').textContent='Salvo. Os próximos orçamentos vão para este número.'};$('reset').onclick=()=>{db=seed();save();open=0;adm()}}}
+$('adm').addEventListener('click',e=>{const t=e.target.closest('[data-t]');if(t){tab=t.dataset.t;adm()}
+const o=e.target.closest('[data-open]');if(o){open=open===+o.dataset.open?0:+o.dataset.open;adm()}
+const d=e.target.closest('[data-del]');if(d){db.port.splice(+d.dataset.del,1);save();adm()}});
+$('adm').addEventListener('change',e=>{const s=e.target.dataset.st,o=e.target.dataset.obs;const p=db.ped.find(x=>x.id==(s||o));if(!p)return;if(s)p.st=e.target.value;if(o)p.obs=e.target.value;save();if(s)adm()});
+// rotas
+const VIEWS=['inicio','servicos','portfolio','sobre','orcamento','contato','painel'];
+function route(){const h=location.hash.slice(1)||'inicio';const v=VIEWS.includes(h)?h:(sv(h)?'servico':'inicio');
+document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));document.body.classList.toggle('on-prod',v==='servico');document.body.dataset.v=v;
+document.querySelectorAll('#cats a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+h));
+if(v==='inicio'){cur=0;home()}if(v==='portfolio')portfolio();if(v==='servico')prod(sv(h));if(v==='painel')adm();if(v==='orcamento')quote($('q-gen'));
+$('sres').hidden=true;window.scrollTo(0,0)}
+const lb=$('lb');const openLb=i=>{const p=db.port[i];if(!p)return;$('lbimg').src=p.img;$('lbimg').alt=p.t;$('lbt').textContent=p.t;$('lbd').textContent=(sv(p.s)?.n||'')+' · '+p.d;$('lbgo').href='#'+p.s;lb.hidden=false;$('lbx').focus()};
+const closeLb=()=>{lb.hidden=true};
+document.addEventListener('click',e=>{const f=e.target.closest('[data-lb]');if(f&&!e.target.closest('#adm'))openLb(+f.dataset.lb)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!lb.hidden)closeLb();if(e.key==='Enter'){const f=e.target.closest&&e.target.closest('[data-lb]');if(f)openLb(+f.dataset.lb)}});
+$('lbx').onclick=closeLb;lb.onclick=e=>{if(e.target===lb)closeLb()};$('lbgo').onclick=closeLb;
+const BA=[{a:'img/vm-3d.jpg',b:'img/vm-real.jpg',l:'Projeto 3D',r:'Resultado real',n:'VM Autocenter'},{a:'img/ana-antes.jpg',b:'img/ana-depois.jpg',l:'Antes',r:'Depois',n:'Ana Clara Makeup'}];
+$('bapick').onclick=e=>{const b=e.target.closest('[data-ba]');if(!b)return;const x=BA[+b.dataset.ba];$('baimg1').src=x.a;$('baimg2').src=x.b;$('baimg1').alt=x.l+', '+x.n;$('baimg2').alt=x.r+', '+x.n;$('bal').textContent=x.l;$('bar').textContent=x.r;[...b.parentNode.children].forEach(c=>c.classList.toggle('on',c===b));$('barange').value=50;ba(50)};
+const ba=v=>{$('batop').style.clipPath=`inset(0 ${100-v}% 0 0)`;$('baline').style.left=v+'%'};$('barange').oninput=e=>ba(+e.target.value);ba(50);
+const R=document.documentElement;try{const t=localStorage.getItem('invision-theme');if(t)R.dataset.theme=t}catch(e){}
+$('thm').onclick=()=>{const dk=R.dataset.theme?R.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;R.dataset.theme=dk?'light':'dark';try{localStorage.setItem('invision-theme',R.dataset.theme)}catch(e){}};
+addEventListener('hashchange',()=>{closeLb();route()});route();
+}
+</script>
+</body>
+</html>
