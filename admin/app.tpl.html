@@ -949,6 +949,7 @@ document.addEventListener('click', async e => {
    ${DEMO ? '' : '<div id="pf-mais" class="pf"><span class="vz">Carregando o resto da ficha…</span></div>'}
    <div class="rod" style="justify-content:flex-start">
     ${st === 'pendente' || st === 'recusado' ? `<button class="btn ok" type="button" data-o="aprovar">✓ Aprovar</button>` : ''}
+    ${st === 'ativo' && p.codigo && !DEMO ? `<a class="btn" href="../ver-app.php?id=${p.id}" target="_blank" rel="noopener">Ver o app dele</a>` : ''}
     ${p.link_contatos && !DEMO ? `<button class="btn" type="button" data-o="cl">Copiar link de contatos</button><a class="btn ok" href="https://wa.me/55${h(p.wa_d)}?text=${encodeURIComponent(`Oi, ${(p.nome || '').split(' ')[0]}! Aqui é da CallNet. Por este link você escolhe os seus contatos e manda pra gente de uma vez, e depois avisa cada um pelo seu WhatsApp com um toque: ${p.link_contatos}`)}" target="_blank" rel="noopener">Mandar link no WhatsApp</a>` : ''}
     ${(st === 'ativo' || st === 'pendente') && !DEMO ? `<button class="btn g" type="button" data-o="lista">Lançar lista à mão</button>` : ''}
     ${st === 'ativo' ? `<button class="btn g" type="button" data-o="senha">Senha nova</button><button class="btn g" type="button" data-o="editar">Editar WhatsApp/PIX</button>${p.codigo && !DEMO ? `<a class="btn g" href="qr.php?id=${p.id}" target="_blank">Baixar QR</a>` : ''}<button class="btn bad" type="button" data-o="bloquear">Bloquear</button><button class="btn bad" type="button" data-o="desfiliar">Desfiliar</button>` : ''}
