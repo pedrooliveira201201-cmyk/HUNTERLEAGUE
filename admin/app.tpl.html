@@ -156,6 +156,27 @@ main.largo{max-width:none}
 .pill{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;font-size:12.5px;font-weight:800}
 .pill::before{content:"";width:7px;height:7px;background:currentColor;transform:rotate(45deg)}
 .p-Nova{color:var(--c2);background:rgba(174,252,255,.1)}.p-Em{color:#7FD8FF;background:rgba(127,216,255,.1)}.p-Agendado{color:var(--warn);background:rgba(255,200,87,.12)}
+/* fila de chamadas: painel fixo no canto, o funil continua visível atrás */
+.fila{position:fixed;right:18px;bottom:calc(18px + var(--sb));z-index:70;width:min(380px,calc(100vw - 24px));padding:16px 16px 14px;background:var(--p2);border:1px solid var(--c);box-shadow:0 16px 48px rgba(0,0,0,.6);display:flex;flex-direction:column;gap:10px}
+.fila .fl-t{display:flex;align-items:center;gap:8px;color:var(--c);font-size:12.5px;font-weight:800;letter-spacing:.4px;text-transform:uppercase}
+.fila .fl-t span{margin-left:auto;color:var(--mut);font-weight:700;text-transform:none;letter-spacing:0}
+.fila .fl-t .ico{width:30px;height:30px;margin:-6px -6px -6px 0}
+.fila .fl-nm{font-size:19px;font-weight:800;line-height:1.2}
+.fila .fl-tel{display:flex;flex-wrap:wrap;align-items:center;gap:8px;color:var(--sil);font-size:14px}
+.fila .fl-tel a{color:var(--ink);font-weight:800;text-decoration:none;font-size:16px}
+.fila .fl-st{margin:0;padding:8px 10px;background:rgba(25,247,255,.08);color:var(--c2);font-size:13.5px;line-height:1.35}
+.fila .fl-st.pausa{background:rgba(255,200,87,.1);color:var(--warn)}
+.fila .fl-res{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.fila .fl-res .btn{width:100%;min-height:44px}
+.fila .fl-res .lg{grid-column:1/-1}
+.fila .fl-rod{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;color:var(--mut);font-size:12.5px}
+.fila .fl-rod label{display:flex;align-items:center;gap:6px;cursor:pointer;color:var(--sil)}
+.fila .fl-rod .lk{background:none;border:0;padding:0;color:var(--c2);font:inherit;font-weight:700;cursor:pointer;text-decoration:underline}
+.fila .fl-rod .lk:last-child{margin-left:auto}
+.fila kbd{padding:0 5px;border:1px solid var(--ln2);font:inherit;font-size:11px;color:var(--sil)}
+.fila .opcs button{font-size:13px}
+.ci .tel.fone{padding:2px 6px;border:1px solid var(--ln2)}
+@media (max-width:900px){.fila{right:12px;left:12px;width:auto;bottom:calc(76px + var(--sb))}}
 /* funil (kanban) */
 .kb{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(222px,1fr);gap:10px;overflow-x:auto;padding-bottom:10px;align-items:start}
 .kc{display:flex;flex-direction:column;gap:10px;padding:10px;background:rgba(255,255,255,.02);border:1px solid var(--ln);min-height:160px}
@@ -458,6 +479,7 @@ const I = {
  menu: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
  perfil: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="2"/><path d="M4 21c.6-4 3.8-6.5 8-6.5s7.4 2.5 8 6.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
  sair: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h11" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+ fone: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M6.5 3h3l1.5 4.5-2.2 1.4a11 11 0 0 0 5.3 5.3l1.4-2.2L20 13.5v3a2 2 0 0 1-2 2A15.5 15.5 0 0 1 4.5 5a2 2 0 0 1 2-2z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>',
  ok: '<svg width="30" height="30" viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 };
 const MASTER = BOOT.papel === 'master';
@@ -609,7 +631,7 @@ const COLS = [
 TELAS.indicacoes = async () => {
  const r = await api('indicacoes'); cache.inds = r.itens;
  $('#main').classList.add('largo');
- $('#main').innerHTML = `<div class="hd"><div><h1 class="bs">Indicações</h1><p>Funil de vendas: avance cada cliente de etapa. O parceiro acompanha no app.</p></div><div class="busca">${I.busca}<input id="ind-q" type="search" placeholder="Buscar nome, telefone ou código" value="${h(indBusca)}" autocomplete="off"></div><div class="exp"><button class="btn g sm" type="button" data-exp="indicacoes">${I.baixar}Planilha</button></div></div>
+ $('#main').innerHTML = `<div class="hd"><div><h1 class="bs">Indicações</h1><p>Funil de vendas: avance cada cliente de etapa. O parceiro acompanha no app.</p></div><div class="busca">${I.busca}<input id="ind-q" type="search" placeholder="Buscar nome, telefone ou código" value="${h(indBusca)}" autocomplete="off"></div><div class="exp"><button class="btn sm" type="button" data-fila-ini>${I.fone}Iniciar fila de chamadas</button><button class="btn g sm" type="button" data-exp="indicacoes">${I.baixar}Planilha</button></div></div>
   <div class="tabs" role="tablist" id="ind-tabs"></div><div id="ind-lista"></div>`;
  $('#ind-q').addEventListener('input', e => { indBusca = e.target.value; indDraw(); });
  indDraw();
@@ -649,7 +671,7 @@ const cardInd = i => {
  else if (!i.pago) acoes = `<button class="btn sm g" type="button" data-reabrir="${i.id}">Reabrir</button>`;
  return `<article class="ci ch" id="ind-${i.id}">
   <div class="l1"><span class="nm">${h(i.nome)}</span>${aberta ? `<span class="idade${velha ? ' velha' : ''}">${idade}</span>` : `<span class="pill ${pclass(i.status)}">${h(i.status)}</span>`}</div>
-  ${i.tel || i.cpf ? `<div class="meta">${i.tel ? `<a class="tel" href="https://wa.me/55${h(i.tel_d)}" target="_blank" rel="noopener">${I.wa}${h(i.tel)}</a>` : ''}${i.cpf ? `${i.tel ? ' · ' : ''}CPF ${h(i.cpf)}` : ''}</div>` : ''}
+  ${i.tel || i.cpf ? `<div class="meta">${i.tel ? `<a class="tel" href="https://wa.me/55${h(i.tel_d)}" target="_blank" rel="noopener">${I.wa}${h(i.tel)}</a><a class="tel fone" href="${telUrl(i.tel_d)}" title="Ligar pelo GoTo" aria-label="Ligar para ${h(i.nome)}">${I.fone}Ligar</a>` : ''}${i.cpf ? `${i.tel ? ' · ' : ''}CPF ${h(i.cpf)}` : ''}</div>` : ''}
   <div class="meta"><span class="chip"><span class="cod">${h(i.parceiro.codigo)}</span>${h(i.parceiro.nome)}</span>${i.origem === 'app' ? '<span class="chip app">pelo app</span>' : i.origem === 'lista' ? '<span class="chip app">lista do parceiro</span>' : ''}${i.plano ? `<span class="chip pl">${h(i.plano)}</span>` : ''}</div>
   ${i.email || i.cep ? `<div class="meta">${i.email ? h(i.email) : ''}${i.cep ? ` · CEP ${h(i.cep)}, nº ${h(i.num)}` : ''}</div>` : ''}
   ${i.status === 'Instalado' ? `<div class="meta" style="color:var(--ok)">Instalado em ${h(i.inst)}${i.bonus != null ? ` · bônus ${reais(i.bonus)}` : ''} · ${i.saque === 'pago' ? 'bônus pago' : i.saque === 'pedido' ? 'saque pedido' : i.fatura ? `liberado em ${h(i.fatura)}` : 'aguardando 1ª fatura'}</div>` : i.motivo ? `<div class="meta" style="color:var(--bad)">${h(i.motivo)}</div>` : ''}
@@ -665,6 +687,107 @@ const naoDeu = i => {
  const j = jan(`<h2 class="bs">Não deu certo</h2><p class="sub">${h(i.nome)}: escolha o motivo. O parceiro vê o motivo no app.</p><div class="opcs">${MOTIVOS.map(m => `<button type="button" data-m="${h(m)}">${h(m)}</button>`).join('')}</div>`);
  j.addEventListener('click', ev => { const b = ev.target.closest('[data-m]'); if (b) { fechaJan(); etapa(i.id, { status:'Não instalado', motivo:b.dataset.m }); } });
 };
+/* ---------- fila de chamadas ----------
+   Liga um por um pelo discador do computador (o GoTo atende os links tel:). Terminou a ligação, um toque no resultado
+   (ou uma tecla) grava a etapa e já chama o próximo. O navegador só abre o discador a partir de um toque ou tecla,
+   por isso a próxima ligação sai junto com o resultado. */
+const telUrl = d => 'tel:+55' + String(d || '').replace(/\D/g, '');
+const discar = d => { const a = document.createElement('a'); a.href = telUrl(d); a.style.display = 'none'; document.body.appendChild(a); a.click(); a.remove(); };
+const FILA_COLS = [['Nova', 'Novas'], ['Em contato', 'Em contato'], ['Em negociação', 'Em negociação'], ['Agendado', 'Agendado']];
+const FILA_K = 'hl_fila', FILA_HOJE = 'hl_fila_hoje';
+let fila = null;
+const filaHoje = () => { try { const x = JSON.parse(localStorage.getItem(FILA_HOJE) || '{}'); return x.d === hojeISO() ? x : { d:hojeISO(), ids:{} }; } catch (e) { return { d:hojeISO(), ids:{} }; } };
+const filaMarca = (id, res) => { const x = filaHoje(); x.ids[id] = res; try { localStorage.setItem(FILA_HOJE, JSON.stringify(x)); } catch (e) {} };
+const filaSalva = () => { try { fila ? sessionStorage.setItem(FILA_K, JSON.stringify(fila)) : sessionStorage.removeItem(FILA_K); } catch (e) {} };
+const filaItem = () => fila && cache.inds ? cache.inds.find(i => i.id === fila.ids[fila.pos]) : null;
+const filaIni = () => {
+ const lista = cache.inds || [], hj = filaHoje();
+ const conta = k => lista.filter(i => colDe(i) === k && i.tel_d).length;
+ const j = jan(`<h2 class="bs">Fila de chamadas</h2><p class="sub">Liga um por um pelo GoTo. Quando a ligação acabar, toque no resultado e a próxima já começa a chamar.</p>
+  <p class="sub" style="margin:14px 0 8px">Quem entra na fila</p><div class="opcs" id="fq-col">${FILA_COLS.map(([k, t], n) => `<button type="button" data-c="${h(k)}" aria-pressed="${n === 0}">${h(t)} (${conta(k)})</button>`).join('')}</div>
+  <label style="display:flex;gap:8px;align-items:center;margin-top:14px"><input type="checkbox" id="fq-hoje" checked><span>Pular quem já liguei hoje (${Object.keys(hj.ids).length})</span></label>
+  <label style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="fq-auto" checked><span>Ligar a próxima sozinho depois do resultado</span></label>
+  <p class="sub" style="margin-top:12px">Começa pelas mais antigas. Na primeira vez o navegador pergunta se pode abrir o GoTo: marque <b>Sempre permitir</b>.</p>
+  <div class="rod"><button class="btn g" type="button" data-fecha>Voltar</button><button class="btn" type="button" id="fq-ok">${I.fone}Iniciar</button></div>`);
+ let col = FILA_COLS[0][0];
+ j.querySelector('#fq-col').addEventListener('click', ev => { const b = ev.target.closest('[data-c]'); if (!b) return; col = b.dataset.c; j.querySelectorAll('#fq-col [data-c]').forEach(x => x.setAttribute('aria-pressed', x === b)); });
+ j.querySelector('#fq-ok').addEventListener('click', () => {
+  const pula = j.querySelector('#fq-hoje').checked;
+  const ids = lista.filter(i => colDe(i) === col && i.tel_d && !(pula && hj.ids[i.id])).sort((a, b) => a.id - b.id).map(i => i.id);
+  if (!ids.length) return toast('Ninguém para ligar nessa etapa' + (pula ? ' (todos já foram chamados hoje).' : '.'), true);
+  fila = { col, ids, pos:0, auto:j.querySelector('#fq-auto').checked, tent:{}, feitas:0, pausa:false };
+  fechaJan(); filaLiga(); /* este clique é o "toque" que libera o discador */
+ });
+};
+const filaLiga = () => { while (fila && fila.pos < fila.ids.length && !filaItem()) fila.pos++; const i = filaItem(); if (!i) return filaFim(); fila.tent[i.id] = (fila.tent[i.id] || 0) + 1; fila.pausa = false; filaSalva(); filaDraw(); discar(i.tel_d); };
+const filaFim = () => { const n = fila ? fila.feitas : 0; fila = null; filaSalva(); const p = $('#fila'); if (p) p.remove(); toast(n ? `Fila terminada: ${n} ${n === 1 ? 'ligação' : 'ligações'}. 🎯` : 'Fila encerrada.'); };
+const filaDraw = (motivos) => {
+ let p = $('#fila');
+ if (!fila) { if (p) p.remove(); return; }
+ while (fila.pos < fila.ids.length && !filaItem()) fila.pos++;
+ const i = filaItem(); if (!i) return filaFim();
+ if (!p) { p = document.createElement('div'); p.id = 'fila'; p.className = 'fila ch'; p.setAttribute('role', 'region'); p.setAttribute('aria-label', 'Fila de chamadas'); document.body.appendChild(p); }
+ const t = fila.tent[i.id] || 0, prox = PROX[i.status];
+ const nome = (FILA_COLS.find(c => c[0] === fila.col) || [0, fila.col])[1];
+ p.innerHTML = `<div class="fl-t">${I.fone}Fila · ${h(nome)}<span>${fila.pos + 1} de ${fila.ids.length}</span><button class="ico" type="button" data-fl="sair" aria-label="Encerrar a fila" title="Encerrar a fila">${I.x}</button></div>
+  <div class="fl-nm">${h(i.nome)}</div>
+  <div class="fl-tel"><a href="${telUrl(i.tel_d)}" data-fl="rediscar">${h(i.tel)}</a><span class="cod">${h(i.parceiro.codigo)}</span><span>${h(i.parceiro.nome)}</span>${t > 1 ? `<span class="chip">${t}ª tentativa</span>` : ''}</div>
+  ${fila.pausa ? `<p class="fl-st pausa">Fila pausada. Toque em <b>Ligar</b> para chamar ${h(primeiroNome(i.nome))}.</p>` : `<p class="fl-st">📞 Chamando no GoTo… Quando desligar, toque no resultado${fila.auto ? ' e a próxima já chama' : ''}.</p>`}
+  ${motivos ? `<p class="sub" style="margin:0">Motivo (o parceiro vê no app):</p><div class="opcs">${MOTIVOS.map(m => `<button type="button" data-flm="${h(m)}">${h(m)}</button>`).join('')}</div><div class="fl-rod"><button class="lk" type="button" data-fl="volta">Voltar</button></div>`
+  : fila.pausa ? `<div class="fl-res"><button class="btn lg" type="button" data-fl="rediscar">${I.fone}Ligar</button><button class="btn g" type="button" data-fl="pular">Pular</button><button class="btn g" type="button" data-fl="sair">Encerrar</button></div>`
+  : `<div class="fl-res">
+   <button class="btn ok${prox ? '' : ' lg'}" type="button" data-fl="falei">Falei${prox && fila.col === 'Nova' ? ' ▸ Em contato' : ''}</button>
+   ${prox && fila.col !== 'Nova' ? `<button class="btn ok" type="button" data-fl="avanca">${h(prox)} ▸</button>` : `<button class="btn" type="button" data-fl="nao">Não atendeu</button>`}
+   ${prox && fila.col !== 'Nova' ? `<button class="btn" type="button" data-fl="nao">Não atendeu</button>` : ''}
+   <button class="btn g" type="button" data-fl="naodeu">Não deu</button>
+   <button class="btn g" type="button" data-fl="pular">Pular</button></div>
+  <div class="fl-rod"><label><input type="checkbox" data-fl-auto ${fila.auto ? 'checked' : ''}>Próxima sozinha</label><button class="lk" type="button" data-fl="rediscar">Ligar de novo</button><button class="lk" type="button" data-fl="pausa">Pausar</button></div>
+  <div class="fl-rod">Teclas: <kbd>F</kbd> falei · <kbd>N</kbd> não atendeu · <kbd>X</kbd> não deu · <kbd>P</kbd> pular</div>`}`;
+};
+const primeiroNome = n => String(n || '').trim().split(/\s+/).find(x => !/^\d+$/.test(x)) || '';
+/* grava a etapa sem depender de estar na tela de Indicações */
+const filaGrava = async (id, dados) => {
+ const r = await api('etapa', Object.assign({ id }, dados));
+ if (r.erro) return toast(r.erro, true);
+ toast(r.msg); const rr = await api('indicacoes'); if (rr.itens) cache.inds = rr.itens;
+ if (pagina === 'indicacoes' && $('#ind-lista')) indDraw(); atualizaResumo();
+};
+/* resultado: anda a fila e liga a próxima AGORA (dentro do toque), depois grava no servidor */
+const filaRes = (res, motivo) => {
+ const i = filaItem(); if (!i) return filaFim();
+ const id = i.id, prox = PROX[i.status];
+ const volta = res === 'nao' && (fila.tent[id] || 0) < 2;
+ if (volta) fila.ids.push(id); /* não atendeu: tenta mais uma vez no fim da fila */
+ if (res !== 'pular') { fila.feitas++; filaMarca(id, res); }
+ fila.pos++;
+ if (fila.pos >= fila.ids.length) { filaFim(); }
+ else if (fila.auto) filaLiga();
+ else { fila.pausa = true; filaSalva(); filaDraw(); }
+ if (res === 'falei' && prox && i.status === 'Nova') filaGrava(id, { status:prox });
+ else if (res === 'avanca' && prox) filaGrava(id, { status:prox });
+ else if (res === 'naodeu') filaGrava(id, { status:'Não instalado', motivo });
+ else if (res === 'nao') toast(`${primeiroNome(i.nome)}: não atendeu${volta ? '. Tento de novo no fim da fila' : ''}.`);
+};
+document.addEventListener('click', e => {
+ if (e.target.closest('[data-fila-ini]')) return filaIni();
+ const m = e.target.closest('[data-flm]'); if (m && fila) return filaRes('naodeu', m.dataset.flm);
+ const b = e.target.closest('[data-fl]'); if (!b || !fila) return;
+ const o = b.dataset.fl; if (b.tagName === 'A') e.preventDefault();
+ if (o === 'sair') return filaFim();
+ if (o === 'rediscar') return filaLiga();
+ if (o === 'pausa') { fila.pausa = true; filaSalva(); return filaDraw(); }
+ if (o === 'naodeu') return filaDraw(true);
+ if (o === 'volta') return filaDraw();
+ return filaRes(o);
+});
+document.addEventListener('change', e => { if (e.target.matches('[data-fl-auto]') && fila) { fila.auto = e.target.checked; filaSalva(); } });
+addEventListener('keydown', e => {
+ if (!fila || fila.pausa || janAberta || e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+ const k = e.key.toLowerCase(), mapa = { f:'falei', n:'nao', p:'pular' };
+ if (mapa[k]) { e.preventDefault(); filaRes(mapa[k]); } else if (k === 'x') { e.preventDefault(); filaDraw(true); }
+});
+/* recarregou a página no meio da fila: o painel volta pausado (não liga sozinho sem um toque) */
+(() => { try { const x = JSON.parse(sessionStorage.getItem(FILA_K) || 'null'); if (x && x.ids && x.ids.length) { fila = Object.assign(x, { pausa:true }); api('indicacoes').then(r => { if (r.itens && !cache.inds) cache.inds = r.itens; if (fila && cache.inds) filaDraw(); }); } } catch (e) {} })();
 document.addEventListener('click', e => {
  const aba = e.target.closest('[data-aba]'); if (aba) { indAba = aba.dataset.aba; indDraw(); return; }
  const kc = e.target.closest('[data-kc]'); if (kc) { indCol = kc.dataset.kc; indDraw(); return; }
