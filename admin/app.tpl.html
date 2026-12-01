@@ -292,6 +292,7 @@ label.f small{display:block;margin-top:5px;color:var(--mut);font-weight:600}
 /* avisos */
 .toasts{position:fixed;left:50%;bottom:calc(24px + var(--sb));z-index:70;display:grid;gap:8px;transform:translateX(-50%);width:min(520px,calc(100vw - 24px));pointer-events:none}
 @media (max-width:900px){.toasts{bottom:calc(84px + var(--sb))}}
+.toast.avp{pointer-events:auto;align-items:center;flex-wrap:wrap;border-color:rgba(37,211,102,.5);border-left-color:#25D366}.toast.avp span{flex:1 1 140px}.toast.avp button{display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border:0;background:#25D366;color:#04140A;font:800 14px inherit;cursor:pointer}.toast.avp button.x{background:none;color:var(--mute);padding:4px 6px;font-size:20px}
 .toast{display:flex;gap:10px;align-items:flex-start;padding:14px 16px;background:#0E1A1E;border:1px solid rgba(77,240,160,.4);border-left:4px solid var(--ok);box-shadow:0 14px 30px rgba(0,0,0,.6);font-weight:700;font-size:14.5px;animation:tin .3s cubic-bezier(.2,.9,.3,1.2)}
 .toast.bad{border-color:rgba(255,107,129,.4);border-left-color:var(--bad)}
 @keyframes tin{from{opacity:0;transform:translateY(10px)}}
@@ -499,6 +500,13 @@ const api = async (acao, dados, q = '') => {
 
 /* ---------- avisos e janelas ---------- */
 const toast = (t, ruim) => { const box = $('#toasts'); while (box.children.length >= 2) box.firstChild.remove(); const el = document.createElement('div'); el.className = 'toast ch' + (ruim ? ' bad' : ''); el.textContent = t; $('#toasts').appendChild(el); setTimeout(() => el.remove(), ruim ? 6000 : 4200); };
+/* depois de mudar a etapa: botão para avisar o parceiro no WhatsApp dele (fica uns segundos na tela) */
+const avisaParceiro = a => {
+ if (!a) return; const box = $('#toasts'); const el = document.createElement('div'); el.className = 'toast ch avp';
+ el.innerHTML = `<span>Avisar ${h(a.nome)} no WhatsApp?</span><button type="button">${I.zap || ''}Avisar parceiro</button><button type="button" class="x" aria-label="Fechar">×</button>`;
+ const [b, x] = el.querySelectorAll('button'); b.onclick = () => { abreZap(a.tel, a.txt); el.remove(); }; x.onclick = () => el.remove();
+ box.appendChild(el); setTimeout(() => el.remove(), 15000);
+};
 let janAberta = null;
 const jan = (html, aoAbrir) => {
  fechaJan();
@@ -680,7 +688,7 @@ const cardInd = i => {
 const etapa = async (id, dados) => {
  const r = await api('etapa', Object.assign({ id }, dados));
  if (r.erro) return toast(r.erro, true);
- toast(r.msg); const el = $('#ind-' + id); if (el) el.style.opacity = '.35';
+ toast(r.msg); avisaParceiro(r.avisar); const el = $('#ind-' + id); if (el) el.style.opacity = '.35';
  const rr = await api('indicacoes'); cache.inds = rr.itens; indDraw(); atualizaResumo();
 };
 const naoDeu = i => {
@@ -749,7 +757,7 @@ const primeiroNome = n => String(n || '').trim().split(/\s+/).find(x => !/^\d+$/
 const filaGrava = async (id, dados) => {
  const r = await api('etapa', Object.assign({ id }, dados));
  if (r.erro) return toast(r.erro, true);
- toast(r.msg); const rr = await api('indicacoes'); if (rr.itens) cache.inds = rr.itens;
+ toast(r.msg); avisaParceiro(r.avisar); const rr = await api('indicacoes'); if (rr.itens) cache.inds = rr.itens;
  if (pagina === 'indicacoes' && $('#ind-lista')) indDraw(); atualizaResumo();
 };
 /* resultado: anda a fila e liga a próxima AGORA (dentro do toque), depois grava no servidor */

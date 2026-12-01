@@ -26,7 +26,7 @@ function crm_regiao_poli(?int $id): ?array { if (!$id) return null; $r = one('SE
 switch ($acao) {
 
 case 'estado': {
-  crm_sincronizar(); crm_marcar_celulas();
+  crm_sincronizar(); try { crm_parceiros_sem_lugar(); } catch (Throwable $x) { error_log('parceiro sem lugar: ' . $x->getMessage()); } crm_marcar_celulas();
   $hoje = date('Y-m-d');
   $emp = array_map(fn($r) => [(int)$r['id'], crm_nome($r), (string)$r['segmento'], (string)$r['bairro'],
       $r['lat'] !== null ? (float)$r['lat'] : null, $r['lng'] !== null ? (float)$r['lng'] : null, $r['etapa'],

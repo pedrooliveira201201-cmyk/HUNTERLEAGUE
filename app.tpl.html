@@ -874,7 +874,7 @@ body.offline:not(.sigback) .map{opacity:.18}
   <button type="button" class="indicar" id="a-ind"><span class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="9.5" cy="8" r="3.6" stroke="currentColor" stroke-width="2"/><path d="M3 20c.7-3.6 3.3-5.6 6.5-5.6 1.3 0 2.5.3 3.5 1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M18 13v7M14.5 16.5h7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span><span><b>Indicar um cliente</b><small>A CallNet chama ele no WhatsApp</small></span><svg class="ar" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 
   <div class="parado" id="parado" hidden></div>
-  <h3 class="sec">Suas indicações <small id="ex">exemplo</small></h3>
+  <h3 class="sec" id="suas" style="scroll-margin-top:80px">Suas indicações <small id="ex">exemplo</small></h3>
   <ol class="inds" id="inds"></ol>
 
   <h3 class="sec">Planos Nio</h3>
@@ -1929,5 +1929,9 @@ body.offline:not(.sigback) .map{opacity:.18}
 </script>
 <script>(() => { const a = document.getElementById('pf-cont'); const L = window.HL && window.HL.link_contatos; if (a && L) { a.href = L; a.hidden = false; } })();</script>
 <script src="/assets/instalar.js?v=2" defer></script>
+<script>
+/* link do aviso da CallNet: /app#suas abre direto em "Suas indicações" */
+window.addEventListener('load', () => setTimeout(() => { if (location.hash === '#suas') { const s = document.getElementById('suas'); if (s) s.scrollIntoView({ behavior:'smooth' }); } }, 700));
+</script>
 </body>
 </html>
