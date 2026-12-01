@@ -231,7 +231,23 @@ case 'etapa': {
   auditar($quem, 'etapa', $i['codigo'] . ' #' . $i['id'], $mud);
   verificar_premios((int)$i['parceiro_id']);
   $v = $inst ? (float)(one('SELECT comissao FROM indicacoes WHERE id = ?', [$i['id']])['comissao'] ?? 0) : 0;
-  json_out(['ok' => true, 'msg' => primeiro_nome($nome) . ($st !== $i['status'] ? ": {$st}." : ': dados salvos.') . ($st === 'Instalado' && $st !== $i['status'] ? ' Bônus de R$ ' . number_format($v, 2, ',', '.') . " (plano {$plano}), liberado após a 1ª fatura paga." : '')]);
+  /* a indicação andou para frente: botão "Avisar parceiro" abre o WhatsApp dele com os parabéns e o link do app */
+  $avisar = null; $ordem = array_flip(['Nova', 'Em contato', 'Em negociação', 'Agendado', 'Instalado']);
+  if ($st !== $i['status'] && isset($ordem[$st], $ordem[$i['status']]) && $ordem[$st] > $ordem[$i['status']]) {
+    $par = one('SELECT nome, whatsapp FROM parceiros WHERE id = ?', [$i['parceiro_id']]);
+    if ($par && $par['whatsapp']) {
+      $pn = primeiro_nome($par['nome']); $cn = primeiro_nome($nome);
+      $link = rtrim(conf('site_url', 'https://www.hunterleague.com.br'), '/') . '/app#suas';
+      $txt = match ($st) {
+        'Em contato' => "Oi, {$pn}! Boa notícia: a CallNet já está falando com {$cn}, que você indicou. Sua indicação está andando! 🚀",
+        'Em negociação' => "Oi, {$pn}! Parabéns: {$cn}, que você indicou, já está em negociação com a CallNet. Falta pouco! 💪",
+        'Agendado' => "Parabéns, {$pn}! 👏 A instalação da Nio Fibra de {$cn}, que você indicou, foi agendada.",
+        'Instalado' => "Parabéns, {$pn}! 🎉 A Nio Fibra de {$cn}, que você indicou, foi instalada." . ($v > 0 ? ' Seu bônus de R$ ' . number_format($v, 2, ',', '.') . ' é liberado depois que a 1ª fatura for paga.' : ''),
+      };
+      $avisar = ['tel' => $par['whatsapp'], 'nome' => $pn, 'txt' => $txt . "\n\nAcompanhe o status no seu app: {$link}\n\nObrigado por indicar! Continue indicando 💚"];
+    }
+  }
+  json_out(['ok' => true, 'avisar' => $avisar, 'msg' => primeiro_nome($nome) . ($st !== $i['status'] ? ": {$st}." : ': dados salvos.') . ($st === 'Instalado' && $st !== $i['status'] ? ' Bônus de R$ ' . number_format($v, 2, ',', '.') . " (plano {$plano}), liberado após a 1ª fatura paga." : '')]);
 }
 
 case 'liberar': {
