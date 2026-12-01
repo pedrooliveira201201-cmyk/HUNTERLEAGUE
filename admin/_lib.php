@@ -79,3 +79,17 @@ function lancar_lista(array $p, string $txt, bool $gravar, string $quem): array 
   }
   return ['itens' => $itens, 'ok' => count($ok), 'total' => count($itens)];
 }
+
+/* mensagem de parabéns para o parceiro quando a indicação dele anda (botão "Avisar parceiro" da Central) */
+function aviso_parceiro(string $st, string $parceiro, string $cliente, float $bonus = 0): string {
+  $pn = primeiro_nome($parceiro); $cn = primeiro_nome($cliente);
+  $link = rtrim(conf('site_url', 'https://www.hunterleague.com.br'), '/') . '/app#suas';
+  $txt = match ($st) {
+    'Em contato' => "Oi, {$pn}! Boa notícia: a CallNet já está falando com {$cn}, que você indicou. Sua indicação está andando! 🚀",
+    'Em negociação' => "Oi, {$pn}! Parabéns: {$cn}, que você indicou, já está em negociação com a CallNet. Falta pouco! 💪",
+    'Agendado' => "Parabéns, {$pn}! 👏 A instalação da Nio Fibra de {$cn}, que você indicou, foi agendada.",
+    'Instalado' => "Parabéns, {$pn}! 🎉 A Nio Fibra de {$cn}, que você indicou, foi instalada." . ($bonus > 0 ? ' Seu bônus de R$ ' . number_format($bonus, 2, ',', '.') . ' é liberado depois que a 1ª fatura for paga.' : ''),
+    default => "Oi, {$pn}! Atualização da sua indicação {$cn}: {$st}.",
+  };
+  return $txt . "\n\nAcompanhe o status no seu app: {$link}\n\nObrigado por indicar! Continue indicando 💚";
+}

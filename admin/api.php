@@ -90,7 +90,7 @@ case 'resumo': {
 }
 
 case 'indicacoes': {
-  $rows = all("SELECT i.*, p.codigo, COALESCE(p.loja, p.nome) AS pnome, g.pago_em AS sq_pago
+  $rows = all("SELECT i.*, p.codigo, COALESCE(p.loja, p.nome) AS pnome, p.nome AS pnome_pessoa, p.whatsapp AS pwa, g.pago_em AS sq_pago
                FROM indicacoes i JOIN parceiros p ON p.id = i.parceiro_id LEFT JOIN saques g ON g.id = i.saque_id
                WHERE i.status IN " . ETAPAS_SQL . " OR i.atualizado_em >= ?
                ORDER BY i.criado_em DESC LIMIT 600", [date('Y-m-d H:i:s', strtotime('-60 days'))]);
@@ -102,6 +102,9 @@ case 'indicacoes': {
     'bonus' => $r['status'] === 'Instalado' ? (float)$r['comissao'] : null, 'fatura' => data_br($r['fatura_em']),
     'saque' => $r['saque_id'] ? ($r['sq_pago'] ? 'pago' : 'pedido') : '', 'pago' => (bool)$r['saque_id'] || (bool)$r['fatura_em'],
     'parceiro' => ['codigo' => $r['codigo'], 'nome' => $r['pnome']],
+    /* botão fixo "Avisar parceiro" no cartão: WhatsApp do parceiro com a mensagem da etapa atual */
+    'avisar' => $r['pwa'] && in_array($r['status'], ['Em contato', 'Em negociação', 'Agendado', 'Instalado'], true)
+      ? ['tel' => $r['pwa'], 'nome' => primeiro_nome($r['pnome_pessoa']), 'txt' => aviso_parceiro($r['status'], $r['pnome_pessoa'], $r['cliente_nome'], (float)($r['comissao'] ?? 0))] : null,
   ], $rows)]);
 }
 
@@ -236,15 +239,7 @@ case 'etapa': {
   if ($st !== $i['status'] && isset($ordem[$st], $ordem[$i['status']]) && $ordem[$st] > $ordem[$i['status']]) {
     $par = one('SELECT nome, whatsapp FROM parceiros WHERE id = ?', [$i['parceiro_id']]);
     if ($par && $par['whatsapp']) {
-      $pn = primeiro_nome($par['nome']); $cn = primeiro_nome($nome);
-      $link = rtrim(conf('site_url', 'https://www.hunterleague.com.br'), '/') . '/app#suas';
-      $txt = match ($st) {
-        'Em contato' => "Oi, {$pn}! Boa notícia: a CallNet já está falando com {$cn}, que você indicou. Sua indicação está andando! 🚀",
-        'Em negociação' => "Oi, {$pn}! Parabéns: {$cn}, que você indicou, já está em negociação com a CallNet. Falta pouco! 💪",
-        'Agendado' => "Parabéns, {$pn}! 👏 A instalação da Nio Fibra de {$cn}, que você indicou, foi agendada.",
-        'Instalado' => "Parabéns, {$pn}! 🎉 A Nio Fibra de {$cn}, que você indicou, foi instalada." . ($v > 0 ? ' Seu bônus de R$ ' . number_format($v, 2, ',', '.') . ' é liberado depois que a 1ª fatura for paga.' : ''),
-      };
-      $avisar = ['tel' => $par['whatsapp'], 'nome' => $pn, 'txt' => $txt . "\n\nAcompanhe o status no seu app: {$link}\n\nObrigado por indicar! Continue indicando 💚"];
+      $avisar = ['tel' => $par['whatsapp'], 'nome' => primeiro_nome($par['nome']), 'txt' => aviso_parceiro($st, $par['nome'], $nome, $v)];
     }
   }
   json_out(['ok' => true, 'avisar' => $avisar, 'msg' => primeiro_nome($nome) . ($st !== $i['status'] ? ": {$st}." : ': dados salvos.') . ($st === 'Instalado' && $st !== $i['status'] ? ' Bônus de R$ ' . number_format($v, 2, ',', '.') . " (plano {$plano}), liberado após a 1ª fatura paga." : '')]);
