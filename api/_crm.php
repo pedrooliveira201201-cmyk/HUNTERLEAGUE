@@ -329,6 +329,50 @@ function crm_parceiro_no_mapa(array $p, float $lat, float $lng, string $quem, ar
   return $id;
 }
 
+/* ---------- parceiro sem lugar no mapa: o ponto vem do endereço do cadastro ----------
+   Quem ativou o QR sem GPS (ou antes de existir o GPS) ficava sem ponto. O endereço vem da loja na base (Casa dos Dados)
+   ou, se não tiver, do CNPJ do cadastro (BrasilAPI). Procura primeiro pelo número da rua, depois pelo CEP, pela rua e pelo bairro.
+   Quem não tem endereço (cadastro com CPF, motorista) continua na lista "sem lugar" para marcar com o clique. */
+function crm_endereco_cnpj(string $cnpj): ?array {
+  if (strlen($cnpj) !== 14 || !empty(cfg()['geo_teste'])) return null;
+  [$cod, $j] = crm_http_json('https://brasilapi.com.br/api/cnpj/v1/' . $cnpj, 8); crm_pausa(.2);
+  if ($cod !== 200 || !is_array($j) || empty($j['logradouro'])) return null;
+  $tipo = trim((string)($j['descricao_tipo_de_logradouro'] ?? ''));
+  $rua = trim((string)$j['logradouro']); if ($tipo !== '' && stripos($rua, $tipo) !== 0) $rua = $tipo . ' ' . $rua;
+  $num = trim((string)($j['numero'] ?? '')); if (in_array(strtoupper($num), ['S/N', 'SN', '0'], true)) $num = '';
+  return ['logradouro' => mb_convert_case(mb_strtolower($rua), MB_CASE_TITLE), 'numero' => $num, 'bairro' => mb_convert_case(mb_strtolower(trim((string)($j['bairro'] ?? ''))), MB_CASE_TITLE),
+    'cep' => preg_replace('/\D/', '', (string)($j['cep'] ?? '')), 'cidade' => mb_convert_case(mb_strtolower(trim((string)($j['municipio'] ?? ''))), MB_CASE_TITLE)];
+}
+function crm_parceiros_sem_lugar(int $max = 3, int $prazo = 12): int {
+  $ini = time(); $feitos = 0;
+  $lista = all("SELECT e.id, e.logradouro, e.numero, e.bairro, e.cep, e.cidade, p.doc FROM empresas e JOIN parceiros p ON p.id = e.parceiro_id
+    WHERE e.lat IS NULL AND COALESCE(e.geo, '') NOT IN ('sem_end') AND e.etapa IN ('afiliado', 'conquistado', 'venda') ORDER BY e.id LIMIT " . (int)$max);
+  foreach ($lista as $e) {
+    if (time() - $ini >= $prazo) break;
+    $end = ['logradouro' => $e['logradouro'], 'numero' => $e['numero'], 'bairro' => $e['bairro'], 'cep' => $e['cep']]; $fonte = 'loja da base';
+    if (!$end['logradouro'] && !$end['cep'] && ($c = crm_endereco_cnpj((string)$e['doc']))) {
+      if ($c['cidade'] !== '' && crm_sem_acento(mb_strtolower($c['cidade'])) !== 'araguari') { q("UPDATE empresas SET geo = 'sem_end' WHERE id = ?", [$e['id']]); crm_hist((int)$e['id'], 'sistema', 'sistema', 'Endereço do CNPJ fica em ' . $c['cidade'] . ': marque no mapa onde ele atua'); continue; }
+      $end = $c; $fonte = 'CNPJ do cadastro';
+      foreach (['logradouro', 'numero', 'bairro', 'cep'] as $k) if ($c[$k] !== '') q("UPDATE empresas SET $k = ? WHERE id = ?", [$c[$k], $e['id']]);
+    }
+    if (!$end['logradouro'] && !$end['cep'] && !$end['bairro']) { q("UPDATE empresas SET geo = 'sem_end' WHERE id = ?", [$e['id']]); continue; }
+    $cid = 'Araguari, MG'; $ll = null; $como = ''; $fora = false;
+    $tenta = [];
+    if ($end['logradouro'] && $end['numero']) $tenta[] = ['número da rua', fn() => crm_geocodificar($end['logradouro'] . ', ' . $end['numero'] . ', ' . ($end['bairro'] ? $end['bairro'] . ', ' : '') . $cid)];
+    if ($end['cep']) $tenta[] = ['CEP da rua', fn() => crm_geo_cep($end['cep'])];
+    if ($end['logradouro']) $tenta[] = ['rua', fn() => crm_geocodificar($end['logradouro'] . ', ' . ($end['bairro'] ? $end['bairro'] . ', ' : '') . $cid)];
+    if ($end['bairro']) $tenta[] = ['bairro', fn() => crm_geocodificar($end['bairro'] . ', ' . $cid)];
+    foreach ($tenta as [$k, $f]) { $r = $f(); if ($r === false) { $fora = true; continue; } if ($r) { $ll = $r; $como = $k; break; } }
+    if (!$ll && $fora) break;   /* serviços de mapa fora do ar: tenta de novo na próxima abertura do CRM */
+    $txt = trim(($end['logradouro'] ?? '') . ($end['numero'] ? ', ' . $end['numero'] : '') . ($end['bairro'] ? ' · ' . $end['bairro'] : ''));
+    if (!$ll) { q("UPDATE empresas SET geo = 'sem_end' WHERE id = ?", [$e['id']]); crm_hist((int)$e['id'], 'sistema', 'sistema', "Endereço não achado no mapa ({$txt}): marque com o clique"); continue; }
+    q("UPDATE empresas SET lat = ?, lng = ?, geo = ?, celula = ?, atualizado_em = ? WHERE id = ?", [$ll[0], $ll[1], $como === 'bairro' ? 'bairro' : 'endereco', crm_celula_de($ll[0], $ll[1]) ?? '-', agora(), $e['id']]);
+    crm_hist((int)$e['id'], 'sistema', 'sistema', "Lugar no mapa pelo endereço ({$fonte}, {$como}): {$txt}");
+    $feitos++;
+  }
+  return $feitos;
+}
+
 /* ---------- ligação com o app: a empresa que se cadastra no Hunter League muda de cor sozinha ---------- */
 function crm_sincronizar(): void {
   /* liga pelo CNPJ (doc do parceiro) ou pelo WhatsApp do cadastro */
