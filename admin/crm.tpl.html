@@ -35,7 +35,9 @@ button,input,select,textarea{font:inherit;color:inherit}
 .maplibregl-ctrl-group{background:#0B1013!important;border:1px solid #1E2A30;border-radius:0!important;box-shadow:0 4px 14px rgba(0,0,0,.35)!important}
 .maplibregl-ctrl-group button{width:34px;height:34px}.maplibregl-ctrl-group button+button{border-top:1px solid #1E2A30!important}
 .maplibregl-ctrl-group button .maplibregl-ctrl-icon{filter:invert(1) brightness(1.6)}
-.maplibregl-ctrl-top-right{z-index:460}
+/* pontos, grupos e rótulos ficam por cima do mapa mas por baixo da barra de busca e dos botões */
+.maplibregl-canvas-container{position:absolute;inset:0;z-index:451}
+.maplibregl-ctrl-top-right{z-index:470}
 .ctrl3d button{color:var(--cyan)!important;font:900 15px/1 "Big Shoulders Display",Impact,sans-serif!important;letter-spacing:.04em}
 .dica3d .maplibregl-popup-content{background:#0B1013;color:#EEF2F4;border:1px solid #1E2A30;border-radius:6px;padding:6px 9px;font-weight:700;font-size:13px;box-shadow:0 8px 20px rgba(0,0,0,.45)}
 .dica3d .maplibregl-popup-tip{display:none}.dica3d{pointer-events:none;z-index:3000}
