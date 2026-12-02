@@ -140,8 +140,16 @@ main.largo{max-width:none}
 .tabs button i{font-style:normal;min-width:22px;padding:1px 6px;background:#1A262C;color:var(--sil);font-size:12px;text-align:center}
 .tabs button[aria-selected=true]{border-color:var(--c);color:#fff;background:rgba(25,247,255,.08)}
 .tabs button[aria-selected=true] i{background:var(--c);color:#050607}
-.frbar{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;margin-bottom:14px}.frf{display:flex;flex-wrap:wrap;gap:6px}.frf .btn i{font-style:normal;opacity:.75;margin-left:4px}
-.frres{flex-wrap:wrap}.frres .btn[aria-pressed=true]{outline:2px solid var(--c);outline-offset:1px}
+.frbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+.frf{display:flex;gap:6px;flex-wrap:wrap}.frf .btn{white-space:nowrap}.frf .btn i{font-style:normal;opacity:.75;margin-left:2px}
+.ci.fr{gap:9px}
+.frtel{display:flex;gap:6px}.frtel .btn{flex:1;min-width:0;gap:6px;justify-content:center}.frtel .btn:first-child{flex:1.4}.frtel .btn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.frx{margin:0;color:var(--mut);font-size:13px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.frh{margin:0;color:var(--sil);font-size:12px}
+.frres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:auto;padding-top:4px}
+.frres .btn{min-width:0;height:auto;min-height:38px;padding:6px 4px;white-space:normal;line-height:1.15;font-size:12.5px;text-align:center;justify-content:center}
+.frres .btn[aria-pressed=true]{outline:2px solid var(--c);outline-offset:1px}
+@media (max-width:900px){.frbar{flex-direction:column;align-items:stretch}.frf{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.frf .btn{flex:none}.frres .btn{min-height:44px;font-size:13px}.frtel .btn{min-height:44px}}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:12px}
 .ci{display:flex;flex-direction:column;gap:10px;padding:16px;background:linear-gradient(160deg,var(--p2),var(--p1));border:1px solid var(--ln);animation:entra .3s ease both}
 @keyframes entra{from{opacity:0;transform:translateY(6px)}}
@@ -694,18 +702,20 @@ const friosDraw = (lista, q) => {
   ${l.length ? `<div class="cards">${l.map(cardFrio).join('')}</div>` : `<div class="vazio ch"><b>${q ? 'Nada encontrado' : lista.length ? 'Nenhum contato neste filtro' : 'Nenhuma lista ainda'}</b>${q ? 'Tente outro nome ou telefone.' : lista.length ? 'Troque o filtro acima.' : 'Suba uma planilha (.xlsx ou .csv) com as colunas Nome e Telefone. Telefone repetido fica de fora.'}</div>`}`;
  const arq = $('#fr-arq'); if (arq) arq.addEventListener('change', () => { if (arq.files[0]) friosImportar(arq.files[0]); });
 };
-const cardFrio = f => `<article class="ci ch" id="fr-${f.id}">
+const loteNome = l => String(l || '').replace(/[-_ ]?[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}/ig, '').replace(/[-_]+/g, ' ').trim();
+const FR_BTNS = [['nao_atendeu', 'Não atendeu'], ['retornar', 'Ligar depois'], ['interessado', '✓ Interessado'], ['nao_quer', 'Não quer'], ['numero_errado', 'Nº errado']];
+const cardFrio = f => `<article class="ci ch fr" id="fr-${f.id}">
   <div class="l1"><span class="nm">${h(f.nome)}</span>${f.res ? `<span class="pill ${f.res === 'interessado' ? 'p-ativo' : f.res === 'nao_quer' || f.res === 'numero_errado' ? 'p-Cancelado' : 'p-pendente'}">${h(f.res_txt)}</span>` : ''}</div>
-  <div class="meta"><a class="tel" href="https://wa.me/55${h(f.tel_d)}" target="_blank" rel="noopener">${I.wa}${h(f.tel)}</a><a class="tel fone" href="${telUrl(f.tel_d)}" title="Ligar pelo GoTo" aria-label="Ligar para ${h(f.nome)}">${I.fone}Ligar</a></div>
-  ${f.extra ? `<div class="meta">${h(f.extra)}</div>` : ''}
-  <div class="meta" style="color:var(--sil);font-size:12.5px">${h(f.lote)}${f.tent ? ` · ${f.tent} ${f.tent === 1 ? 'ligação' : 'ligações'}, última ${h(f.ultimo)}${f.por ? ' por ' + h(f.por) : ''}` : ''}</div>
-  <div class="acoes frres">${[['nao_atendeu', 'Não atendeu'], ['retornar', 'Ligar depois'], ['interessado', '✓ Interessado'], ['nao_quer', 'Não quer'], ['numero_errado', 'Nº errado']].map(([k, t]) => `<button class="btn sm${k === 'interessado' ? ' ok' : ' g'}" type="button" data-fr-res="${f.id}" data-r="${k}" aria-pressed="${f.res === k}">${t}</button>`).join('')}${f.res ? `<button class="btn sm g sq" type="button" data-fr-res="${f.id}" data-r="" title="Voltar para A ligar" aria-label="Voltar para A ligar">↺</button>` : ''}</div></article>`;
+  <div class="frtel"><a class="btn sm g" href="https://wa.me/55${h(f.tel_d)}" target="_blank" rel="noopener">${I.wa}<span>${h(f.tel)}</span></a><a class="btn sm" href="${telUrl(f.tel_d)}" title="Ligar pelo GoTo" aria-label="Ligar para ${h(f.nome)}">${I.fone}Ligar</a></div>
+  ${f.extra ? `<p class="frx">${h(f.extra)}</p>` : ''}
+  ${f.tent ? `<p class="frh">${f.tent} ${f.tent === 1 ? 'ligação' : 'ligações'} · última ${h(f.ultimo)}${f.por ? ' por ' + h(f.por) : ''}</p>` : ''}
+  <div class="frres">${FR_BTNS.map(([k, t]) => `<button class="btn sm${k === 'interessado' ? ' ok' : ' g'}" type="button" data-fr-res="${f.id}" data-r="${k}" aria-pressed="${f.res === k}">${t}</button>`).join('')}${f.res ? `<button class="btn sm g" type="button" data-fr-res="${f.id}" data-r="" title="Voltar para A ligar">↺ Desfazer</button>` : ''}</div></article>`;
 const friosRecarrega = async () => { const r = await api('frios'); cache.frios = r.itens || []; cache.friosLotes = r.lotes || []; indDraw(); };
 const friosImportar = async arquivo => {
  const fd = new FormData(); fd.append('arq', arquivo); toast('Lendo a planilha…');
  const r = await api('frios_importar', fd);
  if (r.erro) return toast(r.erro, true);
- const j = jan(`<h2 class="bs">Subir lista de leads frios</h2><p class="sub">${h(r.lote)}</p>
+ const j = jan(`<h2 class="bs">Subir lista de leads frios</h2><p class="sub">${h(loteNome(r.lote))}</p>
   <p class="sub" style="margin-top:10px"><b>${r.novos}</b> contatos novos${r.repetidos ? ` · ${r.repetidos} repetidos (já estão na base) ficam de fora` : ''}${r.sem_tel ? ` · ${r.sem_tel} sem telefone` : ''}.</p>
   <p class="sub">Coluna do nome: <b>${h(r.colunas.nome)}</b> · Coluna do telefone: <b>${h(r.colunas.telefone)}</b></p>
   ${r.amostra.length ? `<div class="sub" style="margin-top:8px">${r.amostra.map(a => `<div>${h(a[0])} · ${h(a[1])}${a[2] ? ` · <span style="color:var(--sil)">${h(a[2])}</span>` : ''}</div>`).join('')}</div>` : ''}
@@ -719,7 +729,7 @@ document.addEventListener('click', async e => {
   toast(res === 'interessado' ? 'Interessado! Lance pelo botão "+ Indicação" com o parceiro certo.' : r.msg); const el = $('#fr-' + id); if (el) el.style.opacity = '.35'; friosRecarrega(); return; }
  if (e.target.closest('[data-fr-lotes]')) {
   const j = jan(`<h2 class="bs">Listas de leads frios</h2><p class="sub">Apagar uma lista tira todos os contatos dela da aba, inclusive os já trabalhados.</p>
-   <div style="margin-top:12px">${(cache.friosLotes || []).map(x => `<div class="meta" style="justify-content:space-between;display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--ln2)"><span>${h(x.lote)} · <b>${x.n}</b></span><button class="btn sm g" type="button" data-frdel="${h(x.lote)}">Apagar</button></div>`).join('')}</div>
+   <div style="margin-top:12px">${(cache.friosLotes || []).map(x => `<div class="meta" style="justify-content:space-between;display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--ln2)"><span>${h(loteNome(x.lote))} · <b>${x.n}</b></span><button class="btn sm g" type="button" data-frdel="${h(x.lote)}">Apagar</button></div>`).join('')}</div>
    <div class="rod"><button class="btn g" type="button" data-fecha>Fechar</button></div>`);
   j.addEventListener('click', async ev => { const b = ev.target.closest('[data-frdel]'); if (!b) return; if (b.dataset.ok !== '1') { b.dataset.ok = '1'; b.textContent = 'Confirmar'; return; }
    fechaJan(); const r = await api('frios_excluir', { lote:b.dataset.frdel }); if (r.erro) return toast(r.erro, true); toast(r.msg); friosRecarrega(); });

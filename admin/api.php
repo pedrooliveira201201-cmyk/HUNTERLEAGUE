@@ -207,7 +207,7 @@ case 'frios_importar': {
     if (!$tel) { $rep++; continue; }
     $novos[$tel] = [$nome, $extra];
   }
-  $lote = mb_substr(preg_replace('/\.(csv|txt|xlsx)$/i', '', basename($nomeArq)), 0, 90) . ' · ' . date('d/m/Y');
+  $lote = mb_substr(trim(preg_replace(['/\.(csv|txt|xlsx)$/i', '/[-_ ]?[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}/i', '/[-_]+/'], ['', '', ' '], basename($nomeArq))), 0, 90) . ' · ' . date('d/m/Y');
   if (($e['gravar'] ?? '') !== '1') json_out(['previa' => true, 'novos' => count($novos), 'repetidos' => $rep, 'sem_tel' => $semTel, 'lote' => $lote,
     'colunas' => ['nome' => implode(' / ', array_map(fn($i) => (string)$cab[$i], array_values(array_filter([$m['nome'], $m['fantasia'], $m['razao']], fn($i) => $i !== null)))) ?: '(não achei: fica "Sem nome")', 'telefone' => (string)$cab[$m['tel']]],
     'amostra' => array_map(fn($t, $x) => [$x[0], tel_br((string)$t), $x[1]], array_slice(array_keys($novos), 0, 6), array_slice(array_values($novos), 0, 6))]);
