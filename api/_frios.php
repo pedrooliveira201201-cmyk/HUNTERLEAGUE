@@ -4,7 +4,7 @@
 declare(strict_types=1);
 require_once __DIR__ . '/_crm.php';   /* leitor de planilha (CSV/XLSX) e utilidades de texto */
 
-const FRIOS_RES = ['nao_atendeu' => 'Não atendeu', 'retornar' => 'Ligar depois', 'interessado' => 'Interessado',
+const FRIOS_RES = ['em_contato' => 'Em contato', 'nao_atendeu' => 'Não atendeu', 'retornar' => 'Ligar depois', 'interessado' => 'Interessado',
   'nao_quer' => 'Não quer', 'numero_errado' => 'Número errado'];
 
 function frios_migrar(): void {
@@ -53,4 +53,27 @@ function frios_linha(array $r, array $m, array $cab): array {
   }
   $extra = implode(' · ', array_filter(array_map(fn($i) => crm_nome_proprio(crm_corta($v($i), 80)), $m['extra'])));
   return [$nome, array_values(array_unique($tels)), mb_substr($extra, 0, 400)];
+}
+
+/* "Parceiro" da casa: os leads frios que avançam entram no funil em nome da própria CallNet.
+   Status 'interno': não aparece no ranking, não entra no app, não gera bônus nem aviso. */
+const FRIOS_CASA = 'HL-CALLNET';
+function frios_parceiro_casa(): int {
+  $p = one('SELECT id FROM parceiros WHERE codigo = ?', [FRIOS_CASA]);
+  if ($p) return (int)$p['id'];
+  q('INSERT INTO parceiros (tipo, doc, nome, loja, whatsapp, cidade, codigo, status, senha_hash, termo_versao, termo_aceito_em, termo_ip, criado_em) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)',
+    ['pj', '00000000000000', 'CallNet', 'CallNet · leads frios', so_digitos(conf('whatsapp', '553420281071')), 'Araguari - MG', FRIOS_CASA, 'interno',
+     password_hash(bin2hex(random_bytes(16)), PASSWORD_DEFAULT), '-', agora(), '-', agora()]);
+  return (int)one('SELECT id FROM parceiros WHERE codigo = ?', [FRIOS_CASA])['id'];
+}
+/* Em contato / Interessado: o contato sai da lista fria e entra no funil (Kanban) */
+const FRIOS_PARA_FUNIL = ['em_contato' => 'Em contato', 'interessado' => 'Em negociação'];
+function frios_para_funil(array $f, string $res, string $quem): array {
+  if ($d = indicacao_valida('', (string)$f['tel'])) return ['erro' => 'Este telefone já está no funil (' . $d['status'] . '). Apague-o da lista ou trabalhe pelo funil.'];
+  $pid = frios_parceiro_casa();
+  q('INSERT INTO indicacoes (parceiro_id, cliente_nome, cliente_tel, status, origem, criado_em, criado_por, atualizado_em) VALUES (?,?,?,?,?,?,?,?)',
+    [$pid, mb_substr((string)$f['nome'], 0, 120), (string)$f['tel'], FRIOS_PARA_FUNIL[$res], 'frio', agora(), $quem, agora()]);
+  q('DELETE FROM leads_frios WHERE id = ?', [$f['id']]);
+  auditar('admin:' . $quem, 'lead frio foi para o funil', FRIOS_CASA, primeiro_nome((string)$f['nome']) . ' · ' . FRIOS_PARA_FUNIL[$res]);
+  return ['ok' => true, 'funil' => true, 'msg' => primeiro_nome((string)$f['nome']) . ' foi para o funil, na coluna ' . FRIOS_PARA_FUNIL[$res] . '.'];
 }

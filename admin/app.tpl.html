@@ -691,7 +691,7 @@ const indDraw = () => {
 };
 /* ---------- leads frios: listas subidas por planilha, para ligar ----------
    Separados do funil (sem parceiro, sem bônus). Interessou: lança pelo "+ Indicação" com o parceiro certo. */
-const FR_FILTROS = [['ligar', 'A ligar', f => !f.res || f.res === 'nao_atendeu' || f.res === 'retornar'], ['interessado', 'Interessados', f => f.res === 'interessado'],
+const FR_FILTROS = [['ligar', 'A ligar', f => !f.res || f.res === 'nao_atendeu' || f.res === 'retornar'], 
  ['fim', 'Encerrados', f => f.res === 'nao_quer' || f.res === 'numero_errado'], ['todos', 'Todos', () => true]];
 const friosDraw = (lista, q) => {
  const filtro = (FR_FILTROS.find(x => x[0] === frFiltro) || FR_FILTROS[0]);
@@ -703,9 +703,9 @@ const friosDraw = (lista, q) => {
  const arq = $('#fr-arq'); if (arq) arq.addEventListener('change', () => { if (arq.files[0]) friosImportar(arq.files[0]); });
 };
 const loteNome = l => String(l || '').replace(/[-_ ]?[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}/ig, '').replace(/[-_]+/g, ' ').trim();
-const FR_BTNS = [['nao_atendeu', 'Não atendeu'], ['retornar', 'Ligar depois'], ['interessado', '✓ Interessado'], ['nao_quer', 'Não quer'], ['numero_errado', 'Nº errado']];
+const FR_BTNS = [['em_contato', 'Em contato ▸'], ['interessado', '✓ Interessado ▸'], ['nao_atendeu', 'Não atendeu'], ['retornar', 'Ligar depois'], ['nao_quer', 'Não quer'], ['numero_errado', 'Nº errado']];
 const cardFrio = f => `<article class="ci ch fr" id="fr-${f.id}">
-  <div class="l1"><span class="nm">${h(f.nome)}</span>${f.res ? `<span class="pill ${f.res === 'interessado' ? 'p-ativo' : f.res === 'nao_quer' || f.res === 'numero_errado' ? 'p-Cancelado' : 'p-pendente'}">${h(f.res_txt)}</span>` : ''}</div>
+  <div class="l1"><span class="nm">${h(f.nome)}</span>${f.res ? `<span class="pill ${f.res === 'interessado' ? 'p-ativo' : f.res === 'nao_quer' || f.res === 'numero_errado' ? 'p-Cancelado' : f.res === 'em_contato' ? 'p-Em' : 'p-pendente'}">${h(f.res_txt)}</span>` : ''}</div>
   <div class="frtel"><a class="btn sm g" href="https://wa.me/55${h(f.tel_d)}" target="_blank" rel="noopener">${I.wa}<span>${h(f.tel)}</span></a><a class="btn sm" href="${telUrl(f.tel_d)}" title="Ligar pelo GoTo" aria-label="Ligar para ${h(f.nome)}">${I.fone}Ligar</a></div>
   ${f.extra ? `<p class="frx">${h(f.extra)}</p>` : ''}
   ${f.tent ? `<p class="frh">${f.tent} ${f.tent === 1 ? 'ligação' : 'ligações'} · última ${h(f.ultimo)}${f.por ? ' por ' + h(f.por) : ''}</p>` : ''}
@@ -726,7 +726,9 @@ document.addEventListener('click', async e => {
  const ff = e.target.closest('[data-fr-f]'); if (ff) { frFiltro = ff.dataset.frF; indDraw(); return; }
  const rb = e.target.closest('[data-fr-res]');
  if (rb) { const id = +rb.dataset.frRes, res = rb.dataset.r; const r = await api('frios_res', { id, res }); if (r.erro) return toast(r.erro, true);
-  toast(res === 'interessado' ? 'Interessado! Lance pelo botão "+ Indicação" com o parceiro certo.' : r.msg); const el = $('#fr-' + id); if (el) el.style.opacity = '.35'; friosRecarrega(); return; }
+  toast(r.msg); const el = $('#fr-' + id); if (el) el.style.opacity = '.35';
+  if (r.funil) { const ri = await api('indicacoes'); cache.inds = ri.itens; }
+  friosRecarrega(); return; }
  if (e.target.closest('[data-fr-lotes]')) {
   const j = jan(`<h2 class="bs">Listas de leads frios</h2><p class="sub">Apagar uma lista tira todos os contatos dela da aba, inclusive os já trabalhados.</p>
    <div style="margin-top:12px">${(cache.friosLotes || []).map(x => `<div class="meta" style="justify-content:space-between;display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--ln2)"><span>${h(loteNome(x.lote))} · <b>${x.n}</b></span><button class="btn sm g" type="button" data-frdel="${h(x.lote)}">Apagar</button></div>`).join('')}</div>
@@ -750,7 +752,7 @@ const cardInd = i => {
  return `<article class="ci ch" id="ind-${i.id}">
   <div class="l1"><span class="nm">${h(i.nome)}</span>${aberta ? `<span class="idade${velha ? ' velha' : ''}">${idade}</span>` : `<span class="pill ${pclass(i.status)}">${h(i.status)}</span>`}</div>
   ${i.tel || i.cpf ? `<div class="meta">${i.tel ? `<a class="tel" href="https://wa.me/55${h(i.tel_d)}" target="_blank" rel="noopener">${I.wa}${h(i.tel)}</a><a class="tel fone" href="${telUrl(i.tel_d)}" title="Ligar pelo GoTo" aria-label="Ligar para ${h(i.nome)}">${I.fone}Ligar</a>` : ''}${i.cpf ? `${i.tel ? ' · ' : ''}CPF ${h(i.cpf)}` : ''}</div>` : ''}
-  <div class="meta"><span class="chip"><span class="cod">${h(i.parceiro.codigo)}</span>${h(i.parceiro.nome)}</span>${i.avisar ? `<button class="avisa" type="button" data-avisa="${i.id}" title="Abre o WhatsApp de ${h(i.avisar.nome)} com os parabéns e o link do app">${I.wa}Avisar parceiro</button>` : ''}${i.origem === 'app' ? '<span class="chip app">pelo app</span>' : i.origem === 'lista' ? '<span class="chip app">lista do parceiro</span>' : ''}${i.plano ? `<span class="chip pl">${h(i.plano)}</span>` : ''}</div>
+  <div class="meta"><span class="chip"><span class="cod">${h(i.parceiro.codigo)}</span>${h(i.parceiro.nome)}</span>${i.avisar ? `<button class="avisa" type="button" data-avisa="${i.id}" title="Abre o WhatsApp de ${h(i.avisar.nome)} com os parabéns e o link do app">${I.wa}Avisar parceiro</button>` : ''}${i.origem === 'app' ? '<span class="chip app">pelo app</span>' : i.origem === 'lista' ? '<span class="chip app">lista do parceiro</span>' : i.origem === 'frio' ? '<span class="chip app">lead frio</span>' : ''}${i.plano ? `<span class="chip pl">${h(i.plano)}</span>` : ''}</div>
   ${i.email || i.cep ? `<div class="meta">${i.email ? h(i.email) : ''}${i.cep ? ` · CEP ${h(i.cep)}, nº ${h(i.num)}` : ''}</div>` : ''}
   ${i.status === 'Instalado' ? `<div class="meta" style="color:var(--ok)">Instalado em ${h(i.inst)}${i.bonus != null ? ` · bônus ${reais(i.bonus)}` : ''} · ${i.saque === 'pago' ? 'bônus pago' : i.saque === 'pedido' ? 'saque pedido' : i.fatura ? `liberado em ${h(i.fatura)}` : 'aguardando 1ª fatura'}</div>` : i.motivo ? `<div class="meta" style="color:var(--bad)">${h(i.motivo)}</div>` : ''}
   <div class="acoes">${acoes}<button class="ico" type="button" data-ed="${i.id}" aria-label="Editar" title="Editar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="5" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="19" cy="12" r="1.8" fill="currentColor"/></svg></button></div></article>`;
