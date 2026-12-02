@@ -140,6 +140,8 @@ main.largo{max-width:none}
 .tabs button i{font-style:normal;min-width:22px;padding:1px 6px;background:#1A262C;color:var(--sil);font-size:12px;text-align:center}
 .tabs button[aria-selected=true]{border-color:var(--c);color:#fff;background:rgba(25,247,255,.08)}
 .tabs button[aria-selected=true] i{background:var(--c);color:#050607}
+.frbar{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;margin-bottom:14px}.frf{display:flex;flex-wrap:wrap;gap:6px}.frf .btn i{font-style:normal;opacity:.75;margin-left:4px}
+.frres{flex-wrap:wrap}.frres .btn[aria-pressed=true]{outline:2px solid var(--c);outline-offset:1px}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:12px}
 .ci{display:flex;flex-direction:column;gap:10px;padding:16px;background:linear-gradient(160deg,var(--p2),var(--p1));border:1px solid var(--ln);animation:entra .3s ease both}
 @keyframes entra{from{opacity:0;transform:translateY(6px)}}
@@ -633,7 +635,7 @@ TELAS.hoje = async () => {
 };
 
 /* ---------- tela: indicações ---------- */
-let indAba = 'funil', indBusca = '', indCol = '';
+let indAba = 'funil', indBusca = '', indCol = '', frFiltro = 'ligar';
 const PROX = { 'Nova':'Em contato', 'Em contato':'Em negociação', 'Em negociação':'Agendado' };
 const ANT = { 'Em contato':'Nova', 'Em negociação':'Em contato', 'Agendado':'Em negociação' };
 /* colunas do funil: o parceiro vê a mesma etapa no app dele, com palavras simples */
@@ -648,7 +650,7 @@ const COLS = [
  ['fat', '1ª fatura paga', '#19F7FF', 'Bônus liberado (últimos 60 dias).'],
 ];
 TELAS.indicacoes = async () => {
- const r = await api('indicacoes'); cache.inds = r.itens;
+ const [r, rf] = await Promise.all([api('indicacoes'), api('frios').catch(() => ({}))]); cache.inds = r.itens; cache.frios = rf.itens || []; cache.friosLotes = rf.lotes || [];
  $('#main').classList.add('largo');
  $('#main').innerHTML = `<div class="hd"><div><h1 class="bs">Indicações</h1><p>Funil de vendas: avance cada cliente de etapa. O parceiro acompanha no app.</p></div><div class="busca">${I.busca}<input id="ind-q" type="search" placeholder="Buscar nome, telefone ou código" value="${h(indBusca)}" autocomplete="off"></div><div class="exp"><button class="btn sm" type="button" data-fila-ini>${I.fone}<span class="so-pc">Iniciar fila de chamadas</span><span class="so-cel">Fila de chamadas</span></button><button class="btn g sm" type="button" data-exp="indicacoes">${I.baixar}Planilha</button></div></div>
   <div class="tabs" role="tablist" id="ind-tabs"></div><div id="ind-lista"></div>`;
@@ -662,7 +664,9 @@ const indDraw = () => {
  const todas = cache.inds.filter(bate);
  const fim = todas.filter(i => i.status === 'Não instalado' || i.status === 'Cancelado');
  const funil = todas.filter(i => !fim.includes(i));
- $('#ind-tabs').innerHTML = [['funil', 'Funil', funil.length], ['fim', 'Não deu / cancelados', fim.length]].map(([k, t, n]) => `<button type="button" role="tab" data-aba="${k}" aria-selected="${indAba === k}">${t}<i>${n}</i></button>`).join('');
+ const frios = (cache.frios || []).filter(f => !q || f.nome.toLowerCase().includes(q) || (f.extra || '').toLowerCase().includes(q) || (qd.length >= 3 && f.tel_d.includes(qd)));
+ $('#ind-tabs').innerHTML = [['funil', 'Funil', funil.length], ['fim', 'Não deu / cancelados', fim.length], ['frios', 'Leads frios', frios.filter(f => !f.res || f.res === 'nao_atendeu' || f.res === 'retornar').length]].map(([k, t, n]) => `<button type="button" role="tab" data-aba="${k}" aria-selected="${indAba === k}">${t}<i>${n}</i></button>`).join('');
+ if (indAba === 'frios') return friosDraw(frios, q);
  if (indAba === 'fim') {
   $('#ind-lista').innerHTML = fim.length ? `<div class="cards">${fim.map(cardInd).join('')}</div>` : `<div class="vazio ch"><b>${q ? 'Nada encontrado' : 'Nenhuma aqui'}</b>${q ? 'Tente outro nome, telefone ou código.' : 'Clientes que não fecharam aparecem aqui.'}</div>`;
   return;
@@ -677,6 +681,50 @@ const indDraw = () => {
  }).join('')}</div>`;
  if (cel) { const a = $('.kcols [aria-pressed=true]'), f = a && a.parentElement; if (a) f.scrollLeft += a.getBoundingClientRect().left - f.getBoundingClientRect().left - 16; }
 };
+/* ---------- leads frios: listas subidas por planilha, para ligar ----------
+   Separados do funil (sem parceiro, sem bônus). Interessou: lança pelo "+ Indicação" com o parceiro certo. */
+const FR_FILTROS = [['ligar', 'A ligar', f => !f.res || f.res === 'nao_atendeu' || f.res === 'retornar'], ['interessado', 'Interessados', f => f.res === 'interessado'],
+ ['fim', 'Encerrados', f => f.res === 'nao_quer' || f.res === 'numero_errado'], ['todos', 'Todos', () => true]];
+const friosDraw = (lista, q) => {
+ const filtro = (FR_FILTROS.find(x => x[0] === frFiltro) || FR_FILTROS[0]);
+ const l = lista.filter(filtro[2]);
+ const lotes = cache.friosLotes || [];
+ $('#ind-lista').innerHTML = `<div class="frbar"><div class="frf">${FR_FILTROS.map(([k, t, fn]) => `<button type="button" class="btn sm${k === frFiltro ? '' : ' g'}" data-fr-f="${k}">${t} <i>${lista.filter(fn).length}</i></button>`).join('')}</div>
+  ${MASTER ? `<div class="frf"><label class="btn sm" style="cursor:pointer">⬆ Subir planilha<input type="file" id="fr-arq" accept=".xlsx,.csv" hidden></label>${lotes.length ? `<button type="button" class="btn sm g" data-fr-lotes>Listas (${lotes.length})</button>` : ''}</div>` : ''}</div>
+  ${l.length ? `<div class="cards">${l.map(cardFrio).join('')}</div>` : `<div class="vazio ch"><b>${q ? 'Nada encontrado' : lista.length ? 'Nenhum contato neste filtro' : 'Nenhuma lista ainda'}</b>${q ? 'Tente outro nome ou telefone.' : lista.length ? 'Troque o filtro acima.' : 'Suba uma planilha (.xlsx ou .csv) com as colunas Nome e Telefone. Telefone repetido fica de fora.'}</div>`}`;
+ const arq = $('#fr-arq'); if (arq) arq.addEventListener('change', () => { if (arq.files[0]) friosImportar(arq.files[0]); });
+};
+const cardFrio = f => `<article class="ci ch" id="fr-${f.id}">
+  <div class="l1"><span class="nm">${h(f.nome)}</span>${f.res ? `<span class="pill ${f.res === 'interessado' ? 'p-ativo' : f.res === 'nao_quer' || f.res === 'numero_errado' ? 'p-Cancelado' : 'p-pendente'}">${h(f.res_txt)}</span>` : ''}</div>
+  <div class="meta"><a class="tel" href="https://wa.me/55${h(f.tel_d)}" target="_blank" rel="noopener">${I.wa}${h(f.tel)}</a><a class="tel fone" href="${telUrl(f.tel_d)}" title="Ligar pelo GoTo" aria-label="Ligar para ${h(f.nome)}">${I.fone}Ligar</a></div>
+  ${f.extra ? `<div class="meta">${h(f.extra)}</div>` : ''}
+  <div class="meta" style="color:var(--sil);font-size:12.5px">${h(f.lote)}${f.tent ? ` · ${f.tent} ${f.tent === 1 ? 'ligação' : 'ligações'}, última ${h(f.ultimo)}${f.por ? ' por ' + h(f.por) : ''}` : ''}</div>
+  <div class="acoes frres">${[['nao_atendeu', 'Não atendeu'], ['retornar', 'Ligar depois'], ['interessado', '✓ Interessado'], ['nao_quer', 'Não quer'], ['numero_errado', 'Nº errado']].map(([k, t]) => `<button class="btn sm${k === 'interessado' ? ' ok' : ' g'}" type="button" data-fr-res="${f.id}" data-r="${k}" aria-pressed="${f.res === k}">${t}</button>`).join('')}${f.res ? `<button class="btn sm g sq" type="button" data-fr-res="${f.id}" data-r="" title="Voltar para A ligar" aria-label="Voltar para A ligar">↺</button>` : ''}</div></article>`;
+const friosRecarrega = async () => { const r = await api('frios'); cache.frios = r.itens || []; cache.friosLotes = r.lotes || []; indDraw(); };
+const friosImportar = async arquivo => {
+ const fd = new FormData(); fd.append('arq', arquivo); toast('Lendo a planilha…');
+ const r = await api('frios_importar', fd);
+ if (r.erro) return toast(r.erro, true);
+ const j = jan(`<h2 class="bs">Subir lista de leads frios</h2><p class="sub">${h(r.lote)}</p>
+  <p class="sub" style="margin-top:10px"><b>${r.novos}</b> contatos novos${r.repetidos ? ` · ${r.repetidos} repetidos (já estão na base) ficam de fora` : ''}${r.sem_tel ? ` · ${r.sem_tel} sem telefone` : ''}.</p>
+  <p class="sub">Coluna do nome: <b>${h(r.colunas.nome)}</b> · Coluna do telefone: <b>${h(r.colunas.telefone)}</b></p>
+  ${r.amostra.length ? `<div class="sub" style="margin-top:8px">${r.amostra.map(a => `<div>${h(a[0])} · ${h(a[1])}${a[2] ? ` · <span style="color:var(--sil)">${h(a[2])}</span>` : ''}</div>`).join('')}</div>` : ''}
+  <div class="rod"><button class="btn g" type="button" data-fecha>Cancelar</button><button class="btn ok" type="button" id="j-ok"${r.novos ? '' : ' disabled'}>Subir ${r.novos} contatos</button></div>`);
+ j.querySelector('#j-ok').addEventListener('click', async () => { fechaJan(); const g = await api('frios_importar', { gravar:'1' }); if (g.erro) return toast(g.erro, true); toast(g.msg); frFiltro = 'ligar'; friosRecarrega(); });
+};
+document.addEventListener('click', async e => {
+ const ff = e.target.closest('[data-fr-f]'); if (ff) { frFiltro = ff.dataset.frF; indDraw(); return; }
+ const rb = e.target.closest('[data-fr-res]');
+ if (rb) { const id = +rb.dataset.frRes, res = rb.dataset.r; const r = await api('frios_res', { id, res }); if (r.erro) return toast(r.erro, true);
+  toast(res === 'interessado' ? 'Interessado! Lance pelo botão "+ Indicação" com o parceiro certo.' : r.msg); const el = $('#fr-' + id); if (el) el.style.opacity = '.35'; friosRecarrega(); return; }
+ if (e.target.closest('[data-fr-lotes]')) {
+  const j = jan(`<h2 class="bs">Listas de leads frios</h2><p class="sub">Apagar uma lista tira todos os contatos dela da aba, inclusive os já trabalhados.</p>
+   <div style="margin-top:12px">${(cache.friosLotes || []).map(x => `<div class="meta" style="justify-content:space-between;display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--ln2)"><span>${h(x.lote)} · <b>${x.n}</b></span><button class="btn sm g" type="button" data-frdel="${h(x.lote)}">Apagar</button></div>`).join('')}</div>
+   <div class="rod"><button class="btn g" type="button" data-fecha>Fechar</button></div>`);
+  j.addEventListener('click', async ev => { const b = ev.target.closest('[data-frdel]'); if (!b) return; if (b.dataset.ok !== '1') { b.dataset.ok = '1'; b.textContent = 'Confirmar'; return; }
+   fechaJan(); const r = await api('frios_excluir', { lote:b.dataset.frdel }); if (r.erro) return toast(r.erro, true); toast(r.msg); friosRecarrega(); });
+ }
+});
 /* girou o tablet ou mudou a largura: redesenha o funil no formato certo */
 let indCel = matchMedia('(max-width:900px)').matches;
 addEventListener('resize', () => { const c = matchMedia('(max-width:900px)').matches; if (c !== indCel) { indCel = c; if (pagina === 'indicacoes' && cache.inds) indDraw(); } });

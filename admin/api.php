@@ -17,7 +17,7 @@ $master = $a['papel'] === 'master';
 hl_migrar_etapas();
 $ABERTAS = ETAPAS_ABERTAS;
 /* Perfis: master faz tudo. Atendimento só mexe em indicações (registra, muda etapa, edita dados básicos). */
-const ACOES_ATENDIMENTO = ['resumo', 'indicacoes', 'parceiros', 'indicar', 'lancar_lista', 'etapa', 'config', 'minha_senha', 'minha_foto', 'minha_msg', 'sair'];
+const ACOES_ATENDIMENTO = ['resumo', 'indicacoes', 'frios', 'frios_res', 'parceiros', 'indicar', 'lancar_lista', 'etapa', 'config', 'minha_senha', 'minha_foto', 'minha_msg', 'sair'];
 if (!$master && !in_array($acao, ACOES_ATENDIMENTO, true)) json_out(['erro' => 'Seu acesso é de atendimento: só indicações. Peça ao master.'], 403);
 
 /* ---------- painel do dia (tela Hoje) ---------- */
@@ -165,6 +165,81 @@ case 'config': {
 }
 
 /* ---------- escritas ---------- */
+/* ---------- leads frios: listas subidas por planilha para ligar ---------- */
+case 'frios': {
+  require_once __DIR__ . '/../api/_frios.php'; frios_migrar();
+  $l = all('SELECT * FROM leads_frios ORDER BY CASE WHEN resultado IS NULL THEN 0 WHEN resultado IN (\'nao_atendeu\', \'retornar\') THEN 1 WHEN resultado = \'interessado\' THEN 2 ELSE 3 END, COALESCE(ultimo_em, criado_em), id');
+  json_out(['itens' => array_map(fn($r) => ['id' => (int)$r['id'], 'nome' => $r['nome'], 'tel' => tel_br($r['tel']), 'tel_d' => $r['tel'], 'extra' => (string)$r['extra'],
+    'lote' => (string)$r['lote'], 'res' => $r['resultado'], 'res_txt' => FRIOS_RES[$r['resultado']] ?? '', 'tent' => (int)$r['tentativas'],
+    'ultimo' => $r['ultimo_em'] ? date('d/m H:i', strtotime($r['ultimo_em'])) : '', 'por' => (string)$r['ultimo_por']], $l),
+    'lotes' => array_map(fn($r) => ['lote' => $r['lote'], 'n' => (int)$r['n']], all('SELECT lote, COUNT(*) AS n FROM leads_frios GROUP BY lote ORDER BY MAX(id) DESC')),
+    'resultados' => FRIOS_RES]);
+}
+case 'frios_importar': {
+  /* 1º envio: prévia; 2º envio com "gravar" = 1: grava. Telefone repetido (na lista, nos leads frios ou nas indicações) é pulado. */
+  if (!$master) json_out(['erro' => 'Só o master sobe listas.'], 403);
+  if (!$post) json_out(['erro' => 'Use POST.'], 405);
+  require_once __DIR__ . '/../api/_frios.php'; frios_migrar();
+  @set_time_limit(180);
+  if (!empty($_FILES['arq']['tmp_name'])) {
+    $nomeArq = (string)$_FILES['arq']['name'];
+    if (!preg_match('/\.(csv|txt|xlsx)$/i', $nomeArq)) json_out(['erro' => 'Envie a planilha em .xlsx ou .csv.'], 422);
+    if ((int)$_FILES['arq']['size'] > 20 * 1024 * 1024) json_out(['erro' => 'Planilha maior que 20 MB.'], 422);
+    $dest = sys_get_temp_dir() . '/hlfrio-' . bin2hex(random_bytes(10)) . (preg_match('/\.xlsx$/i', $nomeArq) ? '.xlsx' : '.csv');
+    if (!move_uploaded_file($_FILES['arq']['tmp_name'], $dest)) json_out(['erro' => 'Não consegui receber o arquivo.'], 500);
+    $_SESSION['frio_imp'] = [$dest, $nomeArq];
+  } else {
+    [$dest, $nomeArq] = $_SESSION['frio_imp'] ?? ['', ''];
+    if (!$dest || !is_file($dest)) json_out(['erro' => 'Envie a planilha de novo.'], 422);
+  }
+  try { $rows = crm_ler_planilha($dest, $dest); } catch (Throwable $z) { json_out(['erro' => $z->getMessage()], 422); }
+  if (count($rows) < 2) json_out(['erro' => 'A planilha está vazia.'], 422);
+  $cab = array_shift($rows); $m = frios_colunas($cab);
+  if ($m['tel'] === null) json_out(['erro' => 'Não achei a coluna de telefone. Deixe na 1ª linha os títulos, por exemplo: Nome e Telefone.'], 422);
+  $ja = array_flip(array_column(all('SELECT tel FROM leads_frios'), 'tel'));
+  foreach (all('SELECT cliente_tel FROM indicacoes WHERE cliente_tel IS NOT NULL') as $r) $ja[$r['cliente_tel']] = 1;
+  $novos = []; $rep = 0; $semTel = 0;
+  foreach ($rows as $r) {
+    if (!array_filter($r, fn($v) => trim((string)$v) !== '')) continue;
+    [$nome, $tels, $extra] = frios_linha($r, $m, $cab);
+    $tel = null; foreach ($tels as $t) if (!isset($ja[$t]) && !isset($novos[$t])) { $tel = $t; break; }
+    if (!$tels) { $semTel++; continue; }
+    if (!$tel) { $rep++; continue; }
+    $novos[$tel] = [$nome, $extra];
+  }
+  $lote = mb_substr(preg_replace('/\.(csv|txt|xlsx)$/i', '', basename($nomeArq)), 0, 90) . ' · ' . date('d/m/Y');
+  if (($e['gravar'] ?? '') !== '1') json_out(['previa' => true, 'novos' => count($novos), 'repetidos' => $rep, 'sem_tel' => $semTel, 'lote' => $lote,
+    'colunas' => ['nome' => implode(' / ', array_map(fn($i) => (string)$cab[$i], array_values(array_filter([$m['nome'], $m['fantasia'], $m['razao']], fn($i) => $i !== null)))) ?: '(não achei: fica "Sem nome")', 'telefone' => (string)$cab[$m['tel']]],
+    'amostra' => array_map(fn($t, $x) => [$x[0], tel_br((string)$t), $x[1]], array_slice(array_keys($novos), 0, 6), array_slice(array_values($novos), 0, 6))]);
+  db()->beginTransaction();
+  try { foreach ($novos as $t => [$nome, $extra]) q('INSERT INTO leads_frios (nome, tel, extra, lote, criado_em, criado_por) VALUES (?,?,?,?,?,?)', [$nome, (string)$t, $extra ?: null, $lote, agora(), $quem]); db()->commit(); }
+  catch (Throwable $z) { db()->rollBack(); json_out(['erro' => 'Falhou ao gravar: ' . $z->getMessage()], 500); }
+  @unlink($dest); unset($_SESSION['frio_imp']);
+  auditar($quem, 'subiu lista de leads frios', $lote, count($novos) . ' contatos');
+  json_out(['ok' => true, 'msg' => count($novos) . ' contatos na aba Leads frios.' . ($rep ? " $rep repetidos ficaram de fora." : '')]);
+}
+case 'frios_res': {
+  if (!$post) json_out(['erro' => 'Use POST.'], 405);
+  require_once __DIR__ . '/../api/_frios.php'; frios_migrar();
+  $id = (int)($e['id'] ?? 0); $res = (string)($e['res'] ?? '');
+  if ($res !== '' && !isset(FRIOS_RES[$res])) json_out(['erro' => 'Resultado inválido.'], 422);
+  if (!one('SELECT id FROM leads_frios WHERE id = ?', [$id])) json_out(['erro' => 'Contato não encontrado.'], 404);
+  if ($res === '') q('UPDATE leads_frios SET resultado = NULL WHERE id = ?', [$id]);
+  else q('UPDATE leads_frios SET resultado = ?, tentativas = tentativas + 1, ultimo_em = ?, ultimo_por = ? WHERE id = ?', [$res, agora(), $a['usuario'], $id]);
+  json_out(['ok' => true, 'msg' => $res ? 'Marcado: ' . FRIOS_RES[$res] . '.' : 'Voltou para a lista.']);
+}
+case 'frios_excluir': {
+  if (!$master) json_out(['erro' => 'Só o master apaga listas.'], 403);
+  if (!$post) json_out(['erro' => 'Use POST.'], 405);
+  require_once __DIR__ . '/../api/_frios.php'; frios_migrar();
+  $lote = mb_substr((string)($e['lote'] ?? ''), 0, 120);
+  $n = (int)(one('SELECT COUNT(*) AS n FROM leads_frios WHERE lote = ?', [$lote])['n'] ?? 0);
+  if (!$n) json_out(['erro' => 'Lista não encontrada.'], 404);
+  q('DELETE FROM leads_frios WHERE lote = ?', [$lote]);
+  auditar($quem, 'apagou lista de leads frios', $lote, "$n contatos");
+  json_out(['ok' => true, 'msg' => "Lista apagada ($n contatos)."]);
+}
+
 case 'indicar': {
   $codigo = strtoupper(preg_replace('/[^A-Za-z0-9-]/', '', $s('codigo', 20)));
   $p = parceiro_por_codigo($codigo);
