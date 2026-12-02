@@ -207,7 +207,9 @@ class Mapa {
   if (o.paddingTopLeft || o.paddingBottomRight) { const a = o.paddingTopLeft || [0, 0], z = o.paddingBottomRight || [0, 0]; pad = { left:a[0], top:a[1], right:z[0], bottom:z[1] }; }
   const W = this.ml.getContainer().clientWidth, H = this.ml.getContainer().clientHeight;
   if (pad.left + pad.right > W - 40) pad.left = pad.right = 10; if (pad.top + pad.bottom > H - 40) pad.top = pad.bottom = 10;
-  this.ml.fitBounds([[b.w, b.s], [b.e, b.n]], { padding:pad, maxZoom:o.maxZoom ? o.maxZoom - DZ : 17.6, duration:700, pitch:this.ml.getPitch(), bearing:this.ml.getBearing() });
+  /* enquadra como se estivesse de cima e mantém a inclinação (o cálculo inclinado do MapLibre afasta demais no celular) */
+  const max = o.maxZoom ? o.maxZoom - DZ : 17.6, cam = this.ml.cameraForBounds([[b.w, b.s], [b.e, b.n]], { padding:pad, bearing:this.ml.getBearing() });
+  if (cam) this.ml.easeTo({ center:cam.center, zoom:Math.min(cam.zoom + (this.ml.getPitch() > 5 ? .3 : 0), max), pitch:this.ml.getPitch(), bearing:this.ml.getBearing(), duration:700 });
   return this;
  }
  project(p) { return this.ml.project(ll(p)); }
