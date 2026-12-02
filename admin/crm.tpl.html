@@ -582,7 +582,7 @@ const GLIFO = {
 const pinIcon = (e, sel) => L.divIcon({ className:'', iconSize:[30, 30], iconAnchor:[15, 15], html:`<div class="pin${sel ? ' sel' : ''}" style="--c:${COR[e.et]}"><svg viewBox="0 0 16 16" aria-hidden="true">${GLIFO[e.et]}</svg></div>` });
 function desenhaEmpresas(lista) {
  G.emp.clearLayers(); G.ind.clearLayers();
- const z = map.getZoom(), juntar = z < 16, icones = z >= 17, celu = matchMedia('(max-width:900px)').matches, cel = celu ? 90 : 72, grupos = new Map(), reg = regSel && S.regioes.find(r => r.id === regSel), tela = map.getBounds(), corte = map.ml && map.ml.getPitch() > 30 ? map.getContainer().clientHeight * .2 : -1;   /* inclinado: lá no fundo ficam só os pontos */
+ const z = map.getZoom(), juntar = z < 16, icones = z >= 17, celu = matchMedia('(max-width:900px)').matches, cel = celu ? 90 : 72, grupos = new Map(), reg = regSel && S.regioes.find(r => r.id === regSel), tela = map.getBounds(), corte = map.ml && map.ml.getPitch() > 30 ? map.getContainer().clientHeight * .3 : -1;   /* inclinado: lá no fundo ficam só os pontos */
  const ponto = (e, p) => {
   const sel = e.id === fichaId, tip = `<b>${h(e.nome)}</b><br><span style="color:#8A959C">${h(e.seg || 'Sem segmento')} · ${ETN[e.et]}</span>`;
   if ((icones && map.project(p).y > corte) || sel) L.marker(p, { icon:pinIcon(e, sel), zIndexOffset:sel ? 1000 : ORD[e.et] * 10 }).bindTooltip(tip, { direction:'top', offset:[0, -12] }).on('click', () => abreFicha(e.id)).addTo(G.emp);
