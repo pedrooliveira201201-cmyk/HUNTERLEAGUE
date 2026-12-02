@@ -178,13 +178,20 @@ main.largo{max-width:none}
 .ci .tel.fone{padding:2px 6px;border:1px solid var(--ln2)}
 @media (max-width:900px){.fila{right:12px;left:12px;width:auto;bottom:calc(76px + var(--sb))}}
 /* funil (kanban) */
-.kb{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(222px,1fr);gap:10px;overflow-x:auto;padding-bottom:10px;align-items:start}
+.kb{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(184px,1fr);gap:10px;overflow-x:auto;padding-bottom:10px;align-items:start;scroll-snap-type:x proximity;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);padding-right:28px}
+.kb>.kc{scroll-snap-align:start}
+.kc .ci{padding:11px}.kc .ci .meta{font-size:12.5px}.kc .ci .tel{white-space:nowrap}.ci .avisa{white-space:nowrap}
+.kc .ci .acoes{flex-wrap:nowrap}.kc .ci .acoes .btn.sq,.kc .ci .acoes .ico{width:32px;flex:none}.kc .ci .acoes [data-av],.kc .ci .acoes [data-inst],.kc .ci .acoes [data-fat]{flex:1 1 100%}
+.kc .ci .acoes:has([data-av],[data-inst],[data-fat]){flex-wrap:wrap}
+.so-cel{display:none}@media (max-width:900px){.so-pc{display:none}.so-cel{display:inline}}
 .kc{display:flex;flex-direction:column;gap:10px;padding:10px;background:rgba(255,255,255,.02);border:1px solid var(--ln);min-height:160px}
-.kc>h3{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 4px 2px;font-size:14px;font-weight:800;letter-spacing:.3px;color:var(--k,var(--sil))}
+.kc>h3{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 4px 2px;font-size:14px;white-space:nowrap;font-weight:800;letter-spacing:.3px;color:var(--k,var(--sil))}
 .kc>h3 i{font-style:normal;min-width:24px;padding:1px 7px;background:var(--k,#1A262C);color:#050607;font-size:12px;text-align:center}
 .kc>p.dica{margin:-4px 4px 2px;color:var(--mut);font-size:12.5px;line-height:1.35}
 .kc .ci{padding:13px}.kc .ci .nm{font-size:15.5px}.kc .vz{color:var(--mut);font-size:13px;padding:14px 6px;text-align:center}
 .ci .acoes .btn.sq{flex:none;width:42px;padding:0}
+.ci .acoes .btn.g{background:transparent;border:1px solid var(--ln2);color:var(--sil);height:34px;font-size:13px;font-weight:700;clip-path:none}.ci .acoes .btn.g:hover{color:var(--ink);border-color:var(--mut)}
+.ci .acoes .ico{height:34px;width:38px;border:1px solid var(--ln2);background:transparent}
 .kc .ci .chip{display:flex;flex-direction:column;align-items:flex-start;gap:2px;white-space:normal;text-align:left}.kc .ci .chip .cod{white-space:nowrap}
 .kc .ci .acoes{flex-wrap:wrap}.kc .ci .acoes [data-av],.kc .ci .acoes [data-inst],.kc .ci .acoes [data-fat]{flex:1 1 100%;order:-1}
 .pr .alerta7{display:inline-block;margin-top:4px;padding:2px 8px;font-size:12px;font-weight:800;color:#FFB86B;background:rgba(255,159,67,.12)}
@@ -292,7 +299,7 @@ label.f small{display:block;margin-top:5px;color:var(--mut);font-weight:600}
 /* avisos */
 .toasts{position:fixed;left:50%;bottom:calc(24px + var(--sb));z-index:70;display:grid;gap:8px;transform:translateX(-50%);width:min(520px,calc(100vw - 24px));pointer-events:none}
 @media (max-width:900px){.toasts{bottom:calc(84px + var(--sb))}}
-.ci .avisa{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:8px;padding:8px 10px;border:1px solid #25D366;background:rgba(37,211,102,.08);color:#25D366;font:800 13.5px inherit;cursor:pointer}.ci .avisa:hover{background:rgba(37,211,102,.18)}
+.ci .avisa{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border:1px solid color-mix(in srgb,var(--ok) 45%,transparent);background:transparent;color:var(--ok);font:800 12.5px inherit;cursor:pointer}.ci .avisa:hover{background:color-mix(in srgb,var(--ok) 12%,transparent)}.ci .avisa svg{width:14px;height:14px}
 .toast.avp{pointer-events:auto;align-items:center;flex-wrap:wrap;border-color:rgba(37,211,102,.5);border-left-color:#25D366}.toast.avp span{flex:1 1 140px}.toast.avp button{display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border:0;background:#25D366;color:#04140A;font:800 14px inherit;cursor:pointer}.toast.avp button.x{background:none;color:var(--mute);padding:4px 6px;font-size:20px}
 .toast{display:flex;gap:10px;align-items:flex-start;padding:14px 16px;background:#0E1A1E;border:1px solid rgba(77,240,160,.4);border-left:4px solid var(--ok);box-shadow:0 14px 30px rgba(0,0,0,.6);font-weight:700;font-size:14.5px;animation:tin .3s cubic-bezier(.2,.9,.3,1.2)}
 .toast.bad{border-color:rgba(255,107,129,.4);border-left-color:var(--bad)}
@@ -375,7 +382,7 @@ body.ehdemo main{padding-top:24px}
  .top{height:calc(52px + var(--st))}
  .top b{font-size:19px}
  .ola{margin-bottom:14px}.ola h1{font-size:30px}.ola p{font-size:12.5px;margin-top:4px}
- .hd{margin-bottom:14px;gap:10px}.hd h1{font-size:32px}.hd p{font-size:12.5px}
+ .hd{margin-bottom:12px;gap:10px}.hd h1{display:none}.hd p{margin:0;font-size:12.5px}
  .tarefas{grid-template-columns:1fr 1fr;gap:8px}
  .tf{padding:12px 12px 12px;gap:3px}.tf .n{font-size:32px}.tf b{font-size:13.5px;line-height:1.2}
  .tf small{font-size:11.5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -409,8 +416,9 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
 @media (max-width:900px){
  .tabs{flex-wrap:wrap;overflow:visible;gap:5px}
  .tabs button{height:36px;padding:0 10px;font-size:13px;gap:6px}
- .kcols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-bottom:10px}
- .kcols button{display:flex;align-items:center;justify-content:space-between;gap:4px;min-height:38px;padding:4px 8px;border:1px solid var(--ln2);border-top:3px solid var(--k);background:var(--p1);color:var(--sil);font-weight:700;font-size:12px;text-align:left;line-height:1.15}
+ .kcols{display:flex;gap:6px;margin:0 -16px 10px;padding:0 16px 4px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding-inline:16px;scrollbar-width:none}.kcols::-webkit-scrollbar{display:none}
+ .kb.uma{-webkit-mask-image:none;mask-image:none;padding-right:0}
+ .kcols button{flex:none;scroll-snap-align:start;white-space:nowrap;display:flex;align-items:center;justify-content:space-between;gap:4px;min-height:38px;padding:4px 8px;border:1px solid var(--ln2);border-top:3px solid var(--k);background:var(--p1);color:var(--sil);font-weight:700;font-size:12px;text-align:left;line-height:1.15}
  .kcols button span{min-width:0;overflow:hidden;text-overflow:ellipsis}
  .kcols button i{flex:none;font-style:normal;min-width:20px;padding:1px 5px;background:#1A262C;font-size:11.5px;text-align:center}
  .kcols button[aria-pressed=true]{background:color-mix(in srgb,var(--k) 16%,var(--p1));color:#fff;border-color:var(--k)}
@@ -629,6 +637,8 @@ let indAba = 'funil', indBusca = '', indCol = '';
 const PROX = { 'Nova':'Em contato', 'Em contato':'Em negociação', 'Em negociação':'Agendado' };
 const ANT = { 'Em contato':'Nova', 'Em negociação':'Em contato', 'Agendado':'Em negociação' };
 /* colunas do funil: o parceiro vê a mesma etapa no app dele, com palavras simples */
+/* coluna vazia: diz o próximo passo em vez de só "Vazio" */
+const VAZIO = { 'Nova':'Nenhuma indicação nova. Elas chegam pelo QR, pelo app e pela lista dos parceiros.', 'Em contato':'Ninguém em contato. Puxe da coluna Novas.', 'Em negociação':'Ninguém negociando. Puxe quem já está em contato.', 'Agendado':'Nenhuma instalação marcada.', 'inst':'Nenhuma instalação esperando a 1ª fatura.', 'fat':'Nenhum bônus liberado nos últimos 60 dias.' };
 const COLS = [
  ['Nova', 'Novas', '#AEFCFF', 'Chegaram pelo QR ou pelo app.'],
  ['Em contato', 'Em contato', '#7FD8FF', 'Já falamos com o cliente.'],
@@ -640,7 +650,7 @@ const COLS = [
 TELAS.indicacoes = async () => {
  const r = await api('indicacoes'); cache.inds = r.itens;
  $('#main').classList.add('largo');
- $('#main').innerHTML = `<div class="hd"><div><h1 class="bs">Indicações</h1><p>Funil de vendas: avance cada cliente de etapa. O parceiro acompanha no app.</p></div><div class="busca">${I.busca}<input id="ind-q" type="search" placeholder="Buscar nome, telefone ou código" value="${h(indBusca)}" autocomplete="off"></div><div class="exp"><button class="btn sm" type="button" data-fila-ini>${I.fone}Iniciar fila de chamadas</button><button class="btn g sm" type="button" data-exp="indicacoes">${I.baixar}Planilha</button></div></div>
+ $('#main').innerHTML = `<div class="hd"><div><h1 class="bs">Indicações</h1><p>Funil de vendas: avance cada cliente de etapa. O parceiro acompanha no app.</p></div><div class="busca">${I.busca}<input id="ind-q" type="search" placeholder="Buscar nome, telefone ou código" value="${h(indBusca)}" autocomplete="off"></div><div class="exp"><button class="btn sm" type="button" data-fila-ini>${I.fone}<span class="so-pc">Iniciar fila de chamadas</span><span class="so-cel">Fila de chamadas</span></button><button class="btn g sm" type="button" data-exp="indicacoes">${I.baixar}Planilha</button></div></div>
   <div class="tabs" role="tablist" id="ind-tabs"></div><div id="ind-lista"></div>`;
  $('#ind-q').addEventListener('input', e => { indBusca = e.target.value; indDraw(); });
  indDraw();
@@ -663,8 +673,9 @@ const indDraw = () => {
  const seletor = cel ? `<div class="kcols">${COLS.map(([k, t, cor]) => `<button type="button" data-kc="${k}" aria-pressed="${indCol === k}" style="--k:${cor}"><span>${h(t)}</span><i>${funil.filter(i => colDe(i) === k).length}</i></button>`).join('')}</div>` : '';
  $('#ind-lista').innerHTML = seletor + `<div class="kb${cel ? ' uma' : ''}">${COLS.filter(c => !cel || c[0] === indCol).map(([k, t, cor, dica]) => {
   const l = funil.filter(i => colDe(i) === k);
-  return `<section class="kc" style="--k:${cor}" aria-label="${h(t)}"><h3>${h(t)}<i>${l.length}</i></h3><p class="dica">${h(dica)}</p>${l.length ? l.map(cardInd).join('') : `<div class="vz">${q ? 'Nada encontrado' : 'Vazio'}</div>`}</section>`;
+  return `<section class="kc" style="--k:${cor}" aria-label="${h(t)}"><h3>${h(t)}<i>${l.length}</i></h3><p class="dica">${h(dica)}</p>${l.length ? l.map(cardInd).join('') : `<div class="vz">${q ? 'Nada encontrado' : h(VAZIO[k] || 'Vazio')}</div>`}</section>`;
  }).join('')}</div>`;
+ if (cel) { const a = $('.kcols [aria-pressed=true]'), f = a && a.parentElement; if (a) f.scrollLeft += a.getBoundingClientRect().left - f.getBoundingClientRect().left - 16; }
 };
 /* girou o tablet ou mudou a largura: redesenha o funil no formato certo */
 let indCel = matchMedia('(max-width:900px)').matches;
@@ -681,10 +692,9 @@ const cardInd = i => {
  return `<article class="ci ch" id="ind-${i.id}">
   <div class="l1"><span class="nm">${h(i.nome)}</span>${aberta ? `<span class="idade${velha ? ' velha' : ''}">${idade}</span>` : `<span class="pill ${pclass(i.status)}">${h(i.status)}</span>`}</div>
   ${i.tel || i.cpf ? `<div class="meta">${i.tel ? `<a class="tel" href="https://wa.me/55${h(i.tel_d)}" target="_blank" rel="noopener">${I.wa}${h(i.tel)}</a><a class="tel fone" href="${telUrl(i.tel_d)}" title="Ligar pelo GoTo" aria-label="Ligar para ${h(i.nome)}">${I.fone}Ligar</a>` : ''}${i.cpf ? `${i.tel ? ' · ' : ''}CPF ${h(i.cpf)}` : ''}</div>` : ''}
-  <div class="meta"><span class="chip"><span class="cod">${h(i.parceiro.codigo)}</span>${h(i.parceiro.nome)}</span>${i.origem === 'app' ? '<span class="chip app">pelo app</span>' : i.origem === 'lista' ? '<span class="chip app">lista do parceiro</span>' : ''}${i.plano ? `<span class="chip pl">${h(i.plano)}</span>` : ''}</div>
+  <div class="meta"><span class="chip"><span class="cod">${h(i.parceiro.codigo)}</span>${h(i.parceiro.nome)}</span>${i.avisar ? `<button class="avisa" type="button" data-avisa="${i.id}" title="Abre o WhatsApp de ${h(i.avisar.nome)} com os parabéns e o link do app">${I.wa}Avisar parceiro</button>` : ''}${i.origem === 'app' ? '<span class="chip app">pelo app</span>' : i.origem === 'lista' ? '<span class="chip app">lista do parceiro</span>' : ''}${i.plano ? `<span class="chip pl">${h(i.plano)}</span>` : ''}</div>
   ${i.email || i.cep ? `<div class="meta">${i.email ? h(i.email) : ''}${i.cep ? ` · CEP ${h(i.cep)}, nº ${h(i.num)}` : ''}</div>` : ''}
   ${i.status === 'Instalado' ? `<div class="meta" style="color:var(--ok)">Instalado em ${h(i.inst)}${i.bonus != null ? ` · bônus ${reais(i.bonus)}` : ''} · ${i.saque === 'pago' ? 'bônus pago' : i.saque === 'pedido' ? 'saque pedido' : i.fatura ? `liberado em ${h(i.fatura)}` : 'aguardando 1ª fatura'}</div>` : i.motivo ? `<div class="meta" style="color:var(--bad)">${h(i.motivo)}</div>` : ''}
-  ${i.avisar ? `<button class="avisa" type="button" data-avisa="${i.id}" title="Abre o WhatsApp de ${h(i.avisar.nome)} com os parabéns e o link do app">${I.wa}Avisar parceiro</button>` : ''}
   <div class="acoes">${acoes}<button class="ico" type="button" data-ed="${i.id}" aria-label="Editar" title="Editar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="5" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="19" cy="12" r="1.8" fill="currentColor"/></svg></button></div></article>`;
 };
 const etapa = async (id, dados) => {
