@@ -582,10 +582,10 @@ const GLIFO = {
 const pinIcon = (e, sel) => L.divIcon({ className:'', iconSize:[30, 30], iconAnchor:[15, 15], html:`<div class="pin${sel ? ' sel' : ''}" style="--c:${COR[e.et]}"><svg viewBox="0 0 16 16" aria-hidden="true">${GLIFO[e.et]}</svg></div>` });
 function desenhaEmpresas(lista) {
  G.emp.clearLayers(); G.ind.clearLayers();
- const z = map.getZoom(), juntar = z < 16, icones = z >= 17, cel = 70, grupos = new Map(), reg = regSel && S.regioes.find(r => r.id === regSel), tela = map.getBounds();
+ const z = map.getZoom(), juntar = z < 16, icones = z >= 17, cel = 70, grupos = new Map(), reg = regSel && S.regioes.find(r => r.id === regSel), tela = map.getBounds(), corte = map.ml && map.ml.getPitch() > 30 ? map.getContainer().clientHeight * .2 : -1;   /* inclinado: lá no fundo ficam só os pontos */
  const ponto = (e, p) => {
   const sel = e.id === fichaId, tip = `<b>${h(e.nome)}</b><br><span style="color:#8A959C">${h(e.seg || 'Sem segmento')} · ${ETN[e.et]}</span>`;
-  if (icones || sel) L.marker(p, { icon:pinIcon(e, sel), zIndexOffset:sel ? 1000 : ORD[e.et] * 10 }).bindTooltip(tip, { direction:'top', offset:[0, -12] }).on('click', () => abreFicha(e.id)).addTo(G.emp);
+  if ((icones && map.project(p).y > corte) || sel) L.marker(p, { icon:pinIcon(e, sel), zIndexOffset:sel ? 1000 : ORD[e.et] * 10 }).bindTooltip(tip, { direction:'top', offset:[0, -12] }).on('click', () => abreFicha(e.id)).addTo(G.emp);
   else L.circleMarker(p, { renderer:rend, radius:CONQ.has(e.et) ? 6.5 : 5, color:CONQ.has(e.et) ? '#E9FFFF' : '#050607', weight:CONQ.has(e.et) ? 1.6 : 1.2, fillColor:COR[e.et], fillOpacity:e.et === 'perdido' ? .5 : .95 })
    .bindTooltip(tip, { direction:'top' }).on('click', () => abreFicha(e.id)).addTo(G.emp);
   if (e.zap) L.marker(p, { interactive:false, zIndexOffset:2500, icon:L.divIcon({ className:'', iconSize:[16, 16], iconAnchor:icones || sel ? [-4, 22] : [-1, 15], html:`<div class="zb${e.zap === 2 ? ' resp' : ''}" title="${e.zap === 2 ? 'Respondeu no WhatsApp' : 'Aguardando WhatsApp'}">${IC.msg}</div>` }) }).addTo(G.emp);
