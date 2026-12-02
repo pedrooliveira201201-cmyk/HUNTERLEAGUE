@@ -401,10 +401,11 @@ function crm_sincronizar(): void {
     crm_hist((int)db()->lastInsertId(), 'sistema', 'app', 'Cadastrou no app Hunter League (sem lugar no mapa: clique no mapa para marcar)');
   }
   /* etapa segue o app: cadastrado → afiliado; QR ativo → conquistado; venda (agendada ou instalada) → venda */
-  foreach (all("SELECT e.id, e.etapa, p.status, p.codigo, COALESCE(v.n, 0) AS vendas
+  foreach (all("SELECT e.id, e.etapa, e.visita_dia, p.status, p.codigo, COALESCE(v.n, 0) AS vendas
       FROM empresas e JOIN parceiros p ON p.id = e.parceiro_id
       LEFT JOIN (SELECT parceiro_id, COUNT(*) AS n FROM indicacoes WHERE status IN ('Agendado', 'Instalado') GROUP BY parceiro_id) v ON v.parceiro_id = p.id") as $r) {
     $nova = $r['vendas'] > 0 ? 'venda' : ($r['status'] === 'ativo' && $r['codigo'] ? 'conquistado' : 'afiliado');
+    if ($r['etapa'] === 'agendado' && $r['visita_dia'] && $r['visita_dia'] >= date('Y-m-d')) continue;   /* revisita agendada à mão: espera a visita */
     if ($nova !== $r['etapa']) { q('UPDATE empresas SET etapa = ?, proximo_em = NULL, atualizado_em = ? WHERE id = ?', [$nova, agora(), $r['id']]); crm_hist((int)$r['id'], 'sistema', 'etapa', CRM_ETAPAS[$nova]); }
   }
 }

@@ -156,6 +156,36 @@ case 'obs': {
   crm_hist((int)$x['id'], $quem, 'obs', $t); json_out(['ok' => true]);
 }
 
+case 'endereco': {
+  /* parceiro (ou empresa) sem lugar no mapa: digita o endereço ou o CEP e o sistema acha o ponto */
+  if (!$post) json_out(['erro' => 'Use POST.'], 405);
+  $x = crm_empresa_ou_404((int)($e['id'] ?? 0));
+  $txt = $s('endereco', 200);
+  if (mb_strlen($txt) < 4) json_out(['erro' => 'Digite a rua com número e bairro, ou o CEP.'], 422);
+  $cep = preg_match('/\b(\d{5})-?(\d{3})\b/', $txt, $m) ? $m[1] . $m[2] : '';
+  $resto = trim(preg_replace('/\b\d{5}-?\d{3}\b/', '', $txt), " ,-");
+  $ll = null; $fora = false;
+  foreach (array_filter([$resto !== '' ? fn() => crm_geocodificar($resto . ', Araguari, MG') : null, $cep ? fn() => crm_geo_cep($cep) : null]) as $f) {
+    $r = $f(); if ($r === false) { $fora = true; continue; } if ($r) { $ll = $r; break; } }
+  if (!$ll) json_out(['erro' => $fora ? 'O serviço de mapa não respondeu. Tente de novo em instantes ou marque com o clique.' : 'Não achei esse endereço em Araguari. Confira a rua e o número, ou marque com o clique no mapa.'], 422);
+  q("UPDATE empresas SET lat = ?, lng = ?, geo = 'endereco', celula = ?, logradouro = COALESCE(logradouro, ?), cep = COALESCE(cep, ?), atualizado_em = ? WHERE id = ?",
+    [$ll[0], $ll[1], crm_celula_de($ll[0], $ll[1]) ?? '-', $resto !== '' ? mb_substr($resto, 0, 160) : null, $cep ?: null, agora(), $x['id']]);
+  crm_hist((int)$x['id'], $quem, 'edicao', 'Lugar no mapa pelo endereço digitado: ' . $txt);
+  json_out(['ok' => true, 'msg' => 'Achei! ' . crm_nome($x) . ' já está no mapa.', 'lat' => $ll[0], 'lng' => $ll[1]]);
+}
+case 'agendar': {
+  /* agendamento manual da visita (sem passar pela ligação): qualquer empresa, inclusive parceiro para revisita */
+  if (!$post) json_out(['erro' => 'Use POST.'], 405);
+  $x = crm_empresa_ou_404((int)($e['id'] ?? 0));
+  $dia = crm_data((string)($e['dia'] ?? ''));
+  if (!$dia || $dia < date('Y-m-d')) json_out(['erro' => 'Escolha o dia da visita (hoje ou depois).'], 422);
+  $turno = ($e['turno'] ?? '') === 'tarde' ? 'tarde' : 'manha';
+  q("UPDATE empresas SET etapa = 'agendado', visita_dia = ?, visita_turno = ?, visita_quem = ?, proximo_em = NULL, motivo = NULL, atualizado_em = ? WHERE id = ?",
+    [$dia, $turno, $s('quem', 60) ?: null, agora(), $x['id']]);
+  $t = 'Agendou visita (manual): ' . date('d/m', strtotime($dia)) . ' · ' . ($turno === 'tarde' ? 'tarde' : 'manhã') . (($o = $s('obs', 300)) !== '' ? ' · ' . $o : '');
+  crm_hist((int)$x['id'], $quem, 'agenda', $t);
+  json_out(['ok' => true, 'msg' => 'Visita agendada: ' . date('d/m', strtotime($dia)) . ', ' . ($turno === 'tarde' ? 'tarde' : 'manhã') . '.']);
+}
 case 'salvar': {
   /* nova empresa (achada na rua) ou edição; o ponto pode vir do clique no mapa */
   if (!$post) json_out(['erro' => 'Use POST.'], 405);

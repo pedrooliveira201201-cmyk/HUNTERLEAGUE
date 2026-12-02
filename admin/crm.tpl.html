@@ -634,8 +634,10 @@ function placar(t) {
  /* parceiro sem ponto (ativou o QR sem GPS, fora de Araguari ou antes do GPS existir): lista para marcar no mapa */
  const sem = S.empresas.filter(e => CONQ.has(e.et) && e.lat == null), sl = $('#semlugar');
  if (sl) { sl.style.display = sem.length ? '' : 'none';
-  sl.innerHTML = sem.length ? `<details style="background:rgba(255,200,87,.12);border:1px solid #FFC857;border-radius:10px;padding:8px 10px"><summary style="cursor:pointer;font-weight:700;color:#FFC857">${sem.length} ${sem.length === 1 ? 'parceiro sem lugar' : 'parceiros sem lugar'} no mapa: toque para marcar</summary>${sem.map(e => `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px"><span>${h(e.nome)} <small style="opacity:.7">${h(ETN[e.et] || '')}</small></span><button class="bt" type="button" data-marcar="${e.id}">Marcar no mapa</button></div>`).join('')}</details>` : '';
-  sl.querySelectorAll('[data-marcar]').forEach(b => b.onclick = () => { if (vis !== 'mapa') troca('mapa'); ajustarPonto(+b.dataset.marcar); }); }
+  sl.innerHTML = sem.length ? `<details style="background:rgba(255,200,87,.12);border:1px solid #FFC857;border-radius:10px;padding:8px 10px"><summary style="cursor:pointer;font-weight:700;color:#FFC857">${sem.length} ${sem.length === 1 ? 'parceiro sem lugar' : 'parceiros sem lugar'} no mapa: toque para marcar</summary>${sem.map(e => `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px"><span>${h(e.nome)} <small style="opacity:.7">${h(ETN[e.et] || '')}${e.geo === 'sem_end' ? ' · sem endereço no cadastro' : ''}</small></span><button class="bt" type="button" data-marcar="${e.id}">Marcar no mapa</button></div><form class="semend" data-end="${e.id}" style="display:flex;gap:6px;margin:4px 0 8px"><input name="endereco" placeholder="Rua, nº, bairro ou CEP" style="flex:1;min-width:0;padding:8px 10px;border-radius:8px;border:1px solid #3a4a52;background:#0b1114;color:#fff"><button class="bt" type="submit">Achar</button></form>`).join('')}</details>` : '';
+  sl.querySelectorAll('[data-marcar]').forEach(b => b.onclick = () => { if (vis !== 'mapa') troca('mapa'); ajustarPonto(+b.dataset.marcar); });
+  sl.querySelectorAll('[data-end]').forEach(f => f.onsubmit = async ev => { ev.preventDefault(); const t = f.endereco.value.trim(); if (!t) return f.endereco.focus(); f.querySelector('button').disabled = true; toast('Procurando o endereço…');
+   const r = await api('endereco', { id:+f.dataset.end, endereco:t }); f.querySelector('button').disabled = false; if (r.erro) return toast(r.erro, true); toast(r.msg); await carrega(); if (vis !== 'mapa') troca('mapa'); map.setView([r.lat, r.lng], 17); }); }
  const tr = $('#placar div:last-child'); if (tr && t) tr.title = `${t.cels} células do cabo com empresa conquistada. A porcentagem conta os domicílios viáveis dessas células.`;
 }
 /* etapas: as fichas coloridas são a legenda e o filtro ao mesmo tempo */
@@ -806,6 +808,7 @@ async function abreFicha(id, ligando) {
   <h2 style="margin-top:12px">${h(nome)}</h2><div class="sub">${h(e.segmento || '')}${e.razao && e.razao !== nome ? ' · ' + h(e.razao) : ''}</div>
   <div style="margin-top:8px"><span class="tag" style="background:${COR[e.etapa]}">${ETN[e.etapa]}${e.motivo ? ' · ' + h(e.motivo) : ''}</span>
    ${prox ? `<span class="sub"> · próxima ação ${prox.toLocaleDateString('pt-BR')}</span>` : ''}${e.visita_dia ? `<span class="sub"> · visita ${new Date(e.visita_dia + 'T12:00:00').toLocaleDateString('pt-BR')} (${e.visita_turno === 'tarde' ? 'tarde' : 'manhã'})</span>` : ''}</div>
+  ${e.etapa !== 'agendado' ? `<div class="box"><button class="bt ok" type="button" id="b-agman" style="width:100%">📅 Agendar visita</button><div id="ag-extra"></div></div>` : ''}
   ${e.etapa === 'mapeado' || e.etapa === 'perdido' ? `<div class="box" id="parecer"><b>Parecer da ligação</b><div class="g2" style="margin-top:8px">
    <button class="bt ok" type="button" data-p="agendou">Agendou</button><button class="bt" type="button" data-p="depois">Interesse, mas não agora</button>
    <button class="bt am" type="button" data-p="nao_atendeu">Não atendeu</button><button class="bt zp" type="button" data-p="aguardando_zap">Mandei WhatsApp</button>
@@ -844,6 +847,7 @@ async function abreFicha(id, ligando) {
  $('#b-msg').onclick = () => { if (!abreZap(F.zap, F.msgTxt)) return toast('Esta empresa está sem telefone.', true);
   if (e.etapa === 'mapeado' && e.motivo !== 'Aguardando WhatsApp') setTimeout(() => toast('Mandou a mensagem?', false, ['Marcar aguardando resposta', () => marcaZap(e.id)]), 800); };
  $('#b-ponto').onclick = () => ajustarPonto(e.id);
+ const bam = $('#b-agman'); if (bam) bam.onclick = () => agendaManual(e);
  $('#b-res').onclick = () => { const x = $('#parecer') || lado.querySelector('[data-vis]'); if (x) x.closest('.box').scrollIntoView({ behavior:'smooth', block:'center' }); };
  /* (1) tocou em Ligar: quando a pessoa voltar para a Central, pergunta o resultado */
  $('#b-lig').addEventListener('click', () => { if (!e.tel1) return; try { sessionStorage.setItem('crm_lig', JSON.stringify({ id:e.id, nome, t:Date.now() })); } catch (x) {} });
@@ -852,6 +856,16 @@ async function abreFicha(id, ligando) {
  lado.querySelectorAll('[data-p]').forEach(b => b.onclick = () => parecer(e, b.dataset.p));
  lado.querySelectorAll('[data-vis]').forEach(b => b.onclick = () => visita(e, b.dataset.vis));
  const bc = $('#b-cancag'); if (bc) bc.onclick = () => { if (bc.dataset.c !== '1') { bc.dataset.c = '1'; bc.textContent = 'Toque de novo para cancelar'; setTimeout(() => { bc.dataset.c = ''; bc.textContent = 'Cancelar agendamento'; }, 4000); return; } visita(e, 'cancelar'); };
+}
+/* agendamento manual: escolhe dia, turno e quem vai, sem precisar registrar uma ligação */
+function agendaManual(e) {
+ const x = $('#ag-extra'), amanha = new Date(Date.now() + 864e5).toISOString().slice(0, 10), hoje = new Date().toISOString().slice(0, 10);
+ x.innerHTML = `<form id="f-agm" style="margin-top:10px"><div class="g2"><label class="f">Dia<input type="date" name="dia" min="${hoje}" value="${amanha}" required></label><label class="f">Turno<select name="turno"><option value="manha">Manhã</option><option value="tarde">Tarde</option></select></label></div>
+  <label class="f">Quem vai<select name="quem"><option value="">Dupla de campo</option>${(S.equipe || []).map(n => `<option>${h(n)}</option>`).join('')}</select></label><label class="f">Observação<textarea name="obs" maxlength="300" placeholder="Ex.: combinado pelo WhatsApp, falar com o dono"></textarea></label>
+  <button class="bt ok" type="submit" style="margin-top:10px;width:100%">Confirmar agendamento</button></form>`;
+ const f = $('#f-agm');
+ f.onsubmit = async ev => { ev.preventDefault(); const r = await api('agendar', Object.assign({ id:e.id }, Object.fromEntries(new FormData(f)))); if (r.erro) return toast(r.erro, true); toast(r.msg); await carrega(); abreFicha(e.id); };
+ x.scrollIntoView({ behavior:'smooth', block:'center' });
 }
 function telEscolha(e) { return e.tel2 ? `<label class="f">Qual telefone atendeu?<select name="tel"><option value="1">${telBr(e.tel1)}</option><option value="2">${telBr(e.tel2)}</option></select></label>` : '<input type="hidden" name="tel" value="1">'; }
 function parecer(e, p) {
