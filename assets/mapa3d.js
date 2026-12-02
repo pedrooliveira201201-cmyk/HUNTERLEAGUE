@@ -123,8 +123,12 @@ class Mapa {
    for (const f of this._fila.splice(0)) f(); };
   this.ml.on('load', pronto);
   /* sem internet para o estilo (ou bloqueado): segue com fundo liso, sem travar o CRM */
-  const reserva = setTimeout(() => { if (!this._ok) { this.ml.setStyle(VAZIO); this.ml.once('styledata', pronto); } }, 9000);
-  this.ml.on('error', ev => { if (!this._ok && ev && ev.error && /style|Failed to fetch|NetworkError|404/i.test(String(ev.error.message || ev.error))) { clearTimeout(reserva); this.ml.setStyle(VAZIO); this.ml.once('styledata', pronto); } });
+  let estiloOk = false, reserva = null; this.erros = [];
+  const semEstilo = () => { if (this._ok || estiloOk) return; clearTimeout(reserva); estiloOk = true; this.ml.setStyle(VAZIO); this.ml.once('styledata', pronto); };
+  this.ml.once('styledata', () => { estiloOk = true; });
+  reserva = setTimeout(semEstilo, 12000);
+  /* só desiste do mapa de fundo se o próprio estilo não carregou (erro de bloco ou de ícone não conta) */
+  this.ml.on('error', ev => { this.erros.push(String(ev && ev.error && ev.error.message || ev)); if (!estiloOk) semEstilo(); });
   /* dica ao passar o mouse e clique nos desenhos */
   this.ml.on('mousemove', e => { if (!this._ok) return; const f = this._acha(e.point);
    this.ml.getCanvas().style.cursor = f ? 'pointer' : '';
