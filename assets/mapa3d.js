@@ -150,7 +150,7 @@ class Mapa {
   const k = v => ['==', ['get', 'k'], v];
   m.addLayer({ id:id + '-fill', type:'fill', source:id, filter:k('f'), paint:{ 'fill-color':['get', 'fc'], 'fill-opacity':['get', 'fo'], 'fill-antialias':false } }, 'predios3d');
   if (g.o.extrusao) m.addLayer({ id:id + '-ext', type:'fill-extrusion', source:id, filter:k('x'),
-   paint:{ 'fill-extrusion-color':['get', 'fc'], 'fill-extrusion-height':['interpolate', ['linear'], ['zoom'], 11, 0, 12.4, ['get', 'h'], 13.6, ['get', 'h'], 14.6, 0], 'fill-extrusion-base':0, 'fill-extrusion-opacity':.36, 'fill-extrusion-vertical-gradient':true } });
+   paint:{ 'fill-extrusion-color':['get', 'fc'], 'fill-extrusion-height':['interpolate', ['linear'], ['zoom'], 11, 0, 12.4, ['get', 'h'], 13.6, ['get', 'h'], 14.6, 0], 'fill-extrusion-base':0, 'fill-extrusion-opacity':['interpolate', ['linear'], ['zoom'], 11, 0, 12, .34, 13.8, .34, 14.6, 0], 'fill-extrusion-vertical-gradient':true } });
   const linha = (s, f, extra) => m.addLayer({ id:id + '-' + s, type:'line', source:id, filter:k(f), layout:{ 'line-join':'round', 'line-cap':'round' },
    paint:Object.assign({ 'line-color':['get', 'lc'], 'line-width':['get', 'lw'], 'line-opacity':['get', 'lo'] }, extra || {}) });
   linha('glow', 'g', { 'line-blur':['get', 'lb'] }); linha('line', 'l'); linha('dash', 'd', { 'line-dasharray':[2, 2.6] });
@@ -173,7 +173,9 @@ class Mapa {
    if (v.tipo === 'linha') { const c = v.geo.map(ll); if (c.length > 1) traco([c]); return; }
    const geo = v.tipo === 'circulo' ? circulo(v.geo, o.radius || 10) : v.geo, mp = multi(geo);
    if (!mp.length) { const c = achata(geo).map(ll); if (c.length > 1) traco([c]); return; }
-   if (o.fill !== false) fs.push({ type:'Feature', geometry:{ type:'MultiPolygon', coordinates:mp }, properties:Object.assign({ k:ext && o.altura ? 'x' : 'f', fc:o.fillColor || cor, fo:o.fillOpacity != null ? o.fillOpacity : .2, h:o.altura || 0 }, base) });
+   const fo = o.fillOpacity != null ? o.fillOpacity : .2;
+   if (o.fill !== false) fs.push({ type:'Feature', geometry:{ type:'MultiPolygon', coordinates:mp }, properties:Object.assign({ k:'f', fc:o.fillColor || cor, fo:ext && o.altura ? fo * .6 : fo }, base) });
+   if (o.fill !== false && ext && o.altura) fs.push({ type:'Feature', geometry:{ type:'MultiPolygon', coordinates:mp }, properties:Object.assign({ k:'x', fc:o.fillColor || cor, h:o.altura }, base) });   /* de perto vira chão aceso; de longe, um bloco em pé */
    traco(mp.flat());
   });
   src.setData({ type:'FeatureCollection', features:fs });
