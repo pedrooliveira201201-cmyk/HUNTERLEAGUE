@@ -9,7 +9,7 @@
 <link rel="icon" href="../icons/favicon-64.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" crossorigin="">
 <style>
 :root{color-scheme:dark;--bg:#050607;--panel:#0B1013;--p2:#0F171B;--edge:#1E2A30;--ink:#EEF2F4;--mute:#8A959C;--cyan:#19F7FF;--nio:#32E000;--amb:#FFB547;--azul:#5B8CFF;--ouro:#FFD84D;--red:#FF5C7A;--cinza:#6B777D}
 *{box-sizing:border-box;min-width:0}
@@ -29,11 +29,16 @@ button,input,select,textarea{font:inherit;color:inherit}
 .placar small{color:var(--mute);font-size:11px;font-weight:700}
 .wrap{display:grid;grid-template-columns:minmax(0,1fr) 420px;height:calc(100vh - 62px);height:calc(100dvh - 62px)}
 #map{position:relative;background:#06090B}
-.leaflet-container{background:#06090B;font:600 13px Montserrat,sans-serif}
+.maplibregl-map{background:#06090B;font:600 13px Montserrat,sans-serif}
 /* OpenStreetMap escurecido para combinar com o app */
-.leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.78) contrast(.92) saturate(.35)}
-.leaflet-control-attribution{background:rgba(5,6,7,.75)!important;color:#8A959C!important}.leaflet-control-attribution a{color:#8A959C!important}
-.leaflet-bar a{background:#0B1013!important;color:#EEF2F4!important;border-color:#1E2A30!important}
+.maplibregl-ctrl-attrib{background:rgba(5,6,7,.75)!important;color:#8A959C!important}.maplibregl-ctrl-attrib a{color:#8A959C!important}.maplibregl-ctrl-attrib-button{filter:invert(1)}
+.maplibregl-ctrl-group{background:#0B1013!important;border:1px solid #1E2A30;border-radius:0!important;box-shadow:0 4px 14px rgba(0,0,0,.35)!important}
+.maplibregl-ctrl-group button{width:34px;height:34px}.maplibregl-ctrl-group button+button{border-top:1px solid #1E2A30!important}
+.maplibregl-ctrl-group button .maplibregl-ctrl-icon{filter:invert(1) brightness(1.6)}
+.maplibregl-ctrl-top-right{z-index:460}
+.ctrl3d button{color:var(--cyan)!important;font:900 15px/1 "Big Shoulders Display",Impact,sans-serif!important;letter-spacing:.04em}
+.dica3d .maplibregl-popup-content{background:#0B1013;color:#EEF2F4;border:1px solid #1E2A30;border-radius:6px;padding:6px 9px;font-weight:700;font-size:13px;box-shadow:0 8px 20px rgba(0,0,0,.45)}
+.dica3d .maplibregl-popup-tip{display:none}.dica3d{pointer-events:none;z-index:3000}
 .ferr{position:absolute;z-index:500;left:10px;top:10px;display:flex;flex-wrap:wrap;gap:6px;max-width:calc(100% - 70px)}
 .ferr button,.ferr select,.ferr input{min-height:36px;padding:5px 11px;border:1px solid var(--edge);background:rgba(11,16,19,.92);color:var(--mute);font-weight:700;font-size:13px;cursor:pointer}
 .ferr input{cursor:text;width:170px;color:var(--ink)}
@@ -153,15 +158,12 @@ details summary{cursor:pointer;font-weight:800;color:var(--mute);margin-top:16px
 .vazio{padding:20px 4px;color:var(--mute)}
 .ajuda{margin-top:8px;padding:10px 12px;border-left:3px solid var(--amb);background:#1A140A;font-size:13.5px}
 :focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
-.leaflet-tooltip{background:#0B1013;color:#EEF2F4;border:1px solid #1E2A30;font-weight:700}
-.leaflet-tooltip-top:before{border-top-color:#1E2A30}
 @media(max-width:900px){body{overflow:auto}.wrap{grid-template-columns:1fr;height:auto}#map{height:62vh}.lado{border-left:0;border-top:1px solid var(--edge)}.placar{margin-left:0;width:100%}.placar div{flex:1;min-width:0}.abas{margin-left:0}}
 .zap{display:flex;flex-direction:column;gap:6px;max-height:320px;overflow:auto;padding:8px;background:#070B0D;border:1px solid var(--edge)}
 .bal{max-width:85%;padding:8px 10px;font-size:14px;white-space:pre-wrap;word-break:break-word;border:1px solid var(--edge)}.bal span{display:block;font-size:11px;opacity:.6;margin-top:3px}
 .bal.in{align-self:flex-start;background:#0E1519}.bal.out{align-self:flex-end;background:#0A2A2C;border-color:#19F7FF55}
 
 /* ===== visual 2 (27/11): mapa de conquista ===== */
-.leaflet-tile-pane{filter:invert(1) hue-rotate(195deg) brightness(.82) contrast(.92) saturate(.42)}
 #map::after{content:"";position:absolute;inset:0;z-index:450;pointer-events:none;background:radial-gradient(120% 90% at 50% 45%,transparent 55%,rgba(2,4,6,.55) 100%)}
 .top{background:linear-gradient(180deg,#0A0F12,#06090B);box-shadow:0 1px 0 #142026,0 8px 24px rgba(0,0,0,.35);position:relative;z-index:1000}
 .placar div{position:relative;background:linear-gradient(180deg,#0E161A,#0A1013);border-color:#1A262C}
@@ -189,8 +191,6 @@ details summary{cursor:pointer;font-weight:800;color:var(--mute);margin-top:16px
 .b-eu svg circle:first-child{fill:currentColor;stroke:none}
 .b-eu.busca-gps{color:var(--cyan);animation:gps 1s infinite alternate}
 @keyframes gps{to{opacity:.35}}
-.leaflet-top.leaflet-right{margin-top:0}
-.leaflet-control-zoom{border:1px solid #1E2A30!important;box-shadow:0 4px 14px rgba(0,0,0,.35)!important}
 .eu{width:22px;height:22px;border-radius:50%;background:#5B8CFF;border:3px solid #fff;box-shadow:0 0 0 0 rgba(91,140,255,.6);animation:eu 1.8s infinite}
 @keyframes eu{70%{box-shadow:0 0 0 16px rgba(91,140,255,0)}100%{box-shadow:0 0 0 0 rgba(91,140,255,0)}}
 /* rótulo da região: anel com a % dominada */
@@ -220,7 +220,6 @@ details summary{cursor:pointer;font-weight:800;color:var(--mute);margin-top:16px
 .pin.sel{transform:scale(1.25);box-shadow:0 0 0 3px #fff,0 0 22px var(--c)}
 .parada{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#FFB547;color:#050607;font-weight:900;border:2px solid #050607;box-shadow:0 0 0 2px #FFB547,0 6px 16px rgba(0,0,0,.5)}
 .parada.tarde{background:#FF8A3D;box-shadow:0 0 0 2px #FF8A3D,0 6px 16px rgba(0,0,0,.5)}
-.leaflet-tooltip{border-radius:6px;padding:6px 9px;box-shadow:0 8px 20px rgba(0,0,0,.45)}
 /* painel lateral */
 .lado{background:linear-gradient(180deg,#0B1114,#090E10)}
 .lado h2{letter-spacing:.01em}
@@ -230,7 +229,7 @@ details summary{cursor:pointer;font-weight:800;color:var(--mute);margin-top:16px
  .chips-et{top:52px;right:10px}
  .camp{top:92px}
  .b-eu{top:auto;bottom:calc(var(--fh,46dvh) + 12px)}
- .leaflet-top.leaflet-right{top:auto;bottom:calc(var(--fh,46dvh) + 54px)}
+ .maplibregl-ctrl-top-right{top:auto;bottom:calc(var(--fh,46dvh) + 54px)}
  .rg .tx strong{font-size:14px}.rg .anel{width:38px;height:38px}.rg .anel b{width:31px;height:31px}
 }
 
@@ -278,8 +277,8 @@ details summary{cursor:pointer;font-weight:800;color:var(--mute);margin-top:16px
  .chips-et button{min-height:26px;padding:2px 8px 2px 7px;font-size:11px;gap:5px}
  .chips-et button i{width:7px;height:7px}.chips-et button b{font-size:10.5px}
  .b-eu{width:32px;height:32px;bottom:calc(var(--fhv,58px) + 10px);transition:bottom .25s}
- .leaflet-top.leaflet-right{bottom:calc(var(--fhv,58px) + 50px);transition:bottom .25s}
- .leaflet-control-zoom a{width:30px!important;height:30px!important;line-height:30px!important}
+ .maplibregl-ctrl-top-right{bottom:calc(var(--fhv,58px) + 50px);transition:bottom .25s}
+ .maplibregl-ctrl-group button{width:32px;height:32px}
  .camp{width:min(270px,calc(100% - 16px));padding:10px 12px}
  #map::after{background:radial-gradient(130% 100% at 50% 45%,transparent 65%,rgba(2,4,6,.45) 100%)}
 }
@@ -300,7 +299,7 @@ details summary{cursor:pointer;font-weight:800;color:var(--mute);margin-top:16px
  .ferr .fx.on{order:5;width:100%;display:flex;flex-wrap:wrap;gap:4px;padding-top:2px}
  .chips-et{display:none!important}
  body.filtros-on .chips-et{display:flex!important;flex-wrap:wrap;overflow:visible;right:8px}
- .leaflet-top.leaflet-right{display:none}
+ .maplibregl-ctrl-top-right .maplibregl-ctrl-group:not(.ctrl3d){display:none}
  .lado{z-index:1200!important}
  .lado.f1{--fh:52dvh}
  .b-eu{right:10px}
@@ -374,7 +373,8 @@ details summary{cursor:pointer;font-weight:800;color:var(--mute);margin-top:16px
 </div>
 <div class="toast" id="toast" role="status"></div>
 <div class="tour" id="tour" hidden><div class="tour-luz" id="tour-luz"></div><div class="tour-c" id="tour-c" role="dialog" aria-labelledby="tour-t"></div></div>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" crossorigin=""></script>
+<script src="../assets/mapa3d.js?v=1"></script>
 <script>
 {
 const B = window.CRM || {}; const $ = s => document.querySelector(s);
@@ -486,7 +486,7 @@ L.control.zoom({ position:'topright' }).addTo(map);
 L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom:19, referrerPolicy:'strict-origin-when-cross-origin', attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>' }).addTo(map);
 map.createPane('cob').style.zIndex = 350; map.createPane('regp').style.zIndex = 380;
 const rend = L.canvas({ padding:.3 }), rCob = L.canvas({ pane:'cob', padding:.3 }), rReg = L.canvas({ pane:'regp', padding:.3 });
-const G = { cabo:L.layerGroup().addTo(map), conq:L.layerGroup().addTo(map), reg:L.layerGroup().addTo(map), heat:L.layerGroup().addTo(map), emp:L.layerGroup().addTo(map), ind:L.layerGroup().addTo(map), des:L.layerGroup().addTo(map), eu:L.layerGroup().addTo(map) };
+const G = { cabo:L.layerGroup().addTo(map), conq:L.layerGroup({ extrusao:true }).addTo(map), reg:L.layerGroup().addTo(map), heat:L.layerGroup().addTo(map), emp:L.layerGroup().addTo(map), ind:L.layerGroup().addTo(map), des:L.layerGroup().addTo(map), eu:L.layerGroup().addTo(map) };
 /* empresas mapeadas só pelo bairro ficam espalhadas em volta do centro do bairro (até refinar pela rua) */
 const pos = e => { if (e.lat == null) return null; if (e.geo === 'bairro' || e.geo === 'bairro_ok') { const a = (e.id * 2.39996) % 6.283, d = 0.0006 + ((e.id * 7919) % 100) / 100 * 0.0022; return [e.lat + Math.sin(a) * d, e.lng + Math.cos(a) * d * 1.05]; } return [e.lat, e.lng]; };
 const dentro = (p, poly) => { let o = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [yi, xi] = poly[i], [yj, xj] = poly[j]; if ((yi > p[0]) !== (yj > p[0]) && p[1] < (xj - xi) * (p[0] - yi) / ((yj - yi) || 1e-12) + xi) o = !o; } return o; };
@@ -512,7 +512,8 @@ function desenhaConquista() {
  for (const e of S.empresas) if (CONQ.has(e.et) && e.cel) n[e.cel] = (n[e.cel] || 0) + (e.et === 'afiliado' ? .5 : 1);
  let hp = 0, tot = 0; for (const c of S.celulas) { tot += +c.hpv || 0; if (n[c.nome]) hp += +c.hpv || 0; }
  if (camadas.conq) for (const c of S.celulas) { const v = n[c.nome]; if (!v) continue;
-  for (const p of c.polys) L.polygon(p, { renderer:rCob, interactive:false, color:'#19F7FF', weight:1.2, opacity:.8, fillColor:'#19F7FF', fillOpacity:Math.min(.12 + v * .07, .38) }).addTo(G.conq); }
+  /* no 3D a célula conquistada sobe: quanto mais empresas conquistadas, mais alta */
+  for (const p of c.polys) L.polygon(p, { renderer:rCob, interactive:false, color:'#19F7FF', weight:1.2, opacity:.8, fillColor:'#19F7FF', fillOpacity:Math.min(.12 + v * .07, .38), altura:Math.min(14 + v * 6, 70) }).addTo(G.conq); }
  return { pct:tot ? Math.round(hp / tot * 100) : 0, cels:Object.keys(n).length };
 }
 /* regiões: cada célula do cabo vai para a região que tem mais empresas dela; o desenho segue o contorno das células (sem sobrepor) */
@@ -565,12 +566,9 @@ function desenhaRegioes(lista) {
  }
 }
 /* calor: com o mapa afastado, a concentração das empresas aparece como mancha (os pontos voltam ao aproximar) */
-function desenhaCalor(lista) {
- G.heat.clearLayers(); if (map.getZoom() >= 14.5) return;
- for (const e of lista) { const p = pos(e); if (!p) continue;
-  const cor = CONQ.has(e.et) ? '#19F7FF' : e.et === 'agendado' ? '#FFB547' : '#FF8A3D';
-  L.circle(p, { renderer:rend, interactive:false, radius:230, stroke:false, fillColor:cor, fillOpacity:.035 }).addTo(G.heat);
-  L.circle(p, { renderer:rend, interactive:false, radius:90, stroke:false, fillColor:cor, fillOpacity:.07 }).addTo(G.heat); }
+function desenhaCalor(lista) {   /* camada de calor do próprio mapa: some sozinha ao aproximar */
+ const pts = []; for (const e of lista) { const p = pos(e); if (p) pts.push([p[0], p[1], CONQ.has(e.et) ? 1 : 0]); }
+ map.calor(pts);
 }
 const ORD = { perdido:0, mapeado:1, agendado:2, visitado:3, afiliado:4, conquistado:5, venda:6 };
 const GLIFO = {
@@ -584,7 +582,7 @@ const GLIFO = {
 const pinIcon = (e, sel) => L.divIcon({ className:'', iconSize:[30, 30], iconAnchor:[15, 15], html:`<div class="pin${sel ? ' sel' : ''}" style="--c:${COR[e.et]}"><svg viewBox="0 0 16 16" aria-hidden="true">${GLIFO[e.et]}</svg></div>` });
 function desenhaEmpresas(lista) {
  G.emp.clearLayers(); G.ind.clearLayers();
- const z = map.getZoom(), juntar = z < 16, icones = z >= 17, cel = 70, grupos = new Map(), reg = regSel && S.regioes.find(r => r.id === regSel);
+ const z = map.getZoom(), juntar = z < 16, icones = z >= 17, cel = 70, grupos = new Map(), reg = regSel && S.regioes.find(r => r.id === regSel), tela = map.getBounds();
  const ponto = (e, p) => {
   const sel = e.id === fichaId, tip = `<b>${h(e.nome)}</b><br><span style="color:#8A959C">${h(e.seg || 'Sem segmento')} · ${ETN[e.et]}</span>`;
   if (icones || sel) L.marker(p, { icon:pinIcon(e, sel), zIndexOffset:sel ? 1000 : ORD[e.et] * 10 }).bindTooltip(tip, { direction:'top', offset:[0, -12] }).on('click', () => abreFicha(e.id)).addTo(G.emp);
@@ -597,7 +595,7 @@ function desenhaEmpresas(lista) {
   if (e.id === fichaId) { ponto(e, p); continue; }
   if (reg && !naRegiao(e, reg)) { if (z >= 14.5) L.circleMarker(p, { renderer:rend, radius:2.5, stroke:false, fillColor:COR[e.et], fillOpacity:.35, interactive:false }).addTo(G.emp); continue; }
   if (z < 14.5) continue;                                  /* afastado: só o calor e as regiões */
-  if (!juntar) { ponto(e, p); continue; }
+  if (!juntar) { if (!icones || tela.contains(p)) ponto(e, p); continue; }
   const pt = map.project(p, z), k = Math.floor(pt.x / cel) + ':' + Math.floor(pt.y / cel);
   if (!grupos.has(k)) grupos.set(k, []); grupos.get(k).push([e, p]); }
  for (const g of grupos.values()) {
@@ -620,6 +618,8 @@ function abreGrupo(ids, centro) {
  $('#b-zoom').onclick = () => map.setView(centro, Math.min(map.getZoom() + 2, 18));
 }
 let zMini = null;
+/* 3D: ao girar, inclinar ou arrastar perto, os grupos e os ícones se refazem para a vista nova */
+map.on('moveend', () => { if (!S.carregado || map.getZoom() < 14.5) return; clearTimeout(desenhaEmpresas.t); desenhaEmpresas.t = setTimeout(() => desenhaEmpresas(filtradas()), 80); });
 map.on('zoomend', () => { if (!S.carregado) return; particiona(); const l = filtradas(); desenhaCalor(l); desenhaEmpresas(l); const m = map.getZoom() < 13.5 || (cel() && map.getZoom() < 15); if (m !== zMini) { zMini = m; desenhaRegioes(l); } });
 function desenha() {
  const l = filtradas(); particiona(); desenhaRegioes(l); const t = desenhaConquista(); desenhaCalor(l); desenhaEmpresas(l); placar(t); chips(); if (S.carregado) comemora();
