@@ -41,6 +41,7 @@ function definir_bonus(int $id): void {
   $r = one('SELECT status, plano, saque_id, vendido_em, criado_em FROM indicacoes WHERE id = ?', [$id]);
   if (!$r || $r['saque_id']) return;
   ranking_cache_limpa();
+  if ((one('SELECT p.status FROM indicacoes i JOIN parceiros p ON p.id = i.parceiro_id WHERE i.id = ?', [$id])['status'] ?? '') === 'interno') { q('UPDATE indicacoes SET comissao = NULL WHERE id = ?', [$id]); return; }   /* venda da própria CallNet (lead frio): sem bônus */
   q('UPDATE indicacoes SET comissao = ? WHERE id = ?', [$r['status'] === 'Instalado' ? bonus_plano($r['plano'], $r['vendido_em'] ?: $r['criado_em']) : null, $id]);
 }
 function semana_de(string $data): array { $t = strtotime(substr($data, 0, 10)); $seg = date('Y-m-d', strtotime('-' . ((int)date('N', $t) - 1) . ' days', $t)); return [$seg, date('Y-m-d', strtotime($seg . ' +6 days'))]; }

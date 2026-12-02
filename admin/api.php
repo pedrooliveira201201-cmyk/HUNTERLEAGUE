@@ -111,6 +111,7 @@ case 'parceiros': {
                FROM parceiros p
                LEFT JOIN (SELECT parceiro_id, COUNT(*) AS n, SUM(CASE WHEN status = 'Instalado' THEN 1 ELSE 0 END) AS inst, MAX(criado_em) AS ultima FROM indicacoes GROUP BY parceiro_id) i ON i.parceiro_id = p.id
                LEFT JOIN (SELECT parceiro_id, COUNT(*) AS n FROM leituras GROUP BY parceiro_id) l ON l.parceiro_id = p.id
+               WHERE p.status <> 'interno'
                ORDER BY CASE p.status WHEN 'pendente' THEN 0 ELSE 1 END, p.criado_em DESC LIMIT 1000");
   if (!$master) json_out(['itens' => array_values(array_map(fn($p) => ['id' => (int)$p['id'], 'tipo' => $p['tipo'], 'nome' => $p['nome'], 'loja' => $p['loja'], 'codigo' => $p['codigo'],
     'status' => $p['status'], 'cidade' => $p['cidade'], 'sem_ind' => $p['status'] === 'ativo' ? dias_desde($p['ultima'] ?: $p['aprovado_em']) : null], array_filter($rows, fn($p) => $p['codigo'])))]);
@@ -165,7 +166,7 @@ case 'config': {
 /* ---------- leads frios: listas subidas por planilha para ligar ---------- */
 case 'frios': {
   require_once __DIR__ . '/../api/_frios.php'; frios_migrar();
-  $l = all('SELECT * FROM leads_frios ORDER BY CASE WHEN resultado IS NULL THEN 0 WHEN resultado IN (\'nao_atendeu\', \'retornar\') THEN 1 WHEN resultado = \'interessado\' THEN 2 ELSE 3 END, COALESCE(ultimo_em, criado_em), id');
+  $l = all('SELECT * FROM leads_frios ORDER BY CASE WHEN resultado IS NULL THEN 0 WHEN resultado IN (\'nao_atendeu\', \'retornar\') THEN 1 WHEN resultado = \'em_contato\' THEN 2 WHEN resultado = \'interessado\' THEN 3 ELSE 4 END, COALESCE(ultimo_em, criado_em), id');
   json_out(['itens' => array_map(fn($r) => ['id' => (int)$r['id'], 'nome' => $r['nome'], 'tel' => tel_br($r['tel']), 'tel_d' => $r['tel'], 'extra' => (string)$r['extra'],
     'lote' => (string)$r['lote'], 'res' => $r['resultado'], 'res_txt' => FRIOS_RES[$r['resultado']] ?? '', 'tent' => (int)$r['tentativas'],
     'ultimo' => $r['ultimo_em'] ? date('d/m H:i', strtotime($r['ultimo_em'])) : '', 'por' => (string)$r['ultimo_por']], $l),
@@ -220,7 +221,9 @@ case 'frios_res': {
   require_once __DIR__ . '/../api/_frios.php'; frios_migrar();
   $id = (int)($e['id'] ?? 0); $res = (string)($e['res'] ?? '');
   if ($res !== '' && !isset(FRIOS_RES[$res])) json_out(['erro' => 'Resultado inválido.'], 422);
-  if (!one('SELECT id FROM leads_frios WHERE id = ?', [$id])) json_out(['erro' => 'Contato não encontrado.'], 404);
+  $f = one('SELECT * FROM leads_frios WHERE id = ?', [$id]);
+  if (!$f) json_out(['erro' => 'Contato não encontrado.'], 404);
+  if (isset(FRIOS_PARA_FUNIL[$res])) { $r = frios_para_funil($f, $res, $a['usuario']); json_out($r, isset($r['erro']) ? 409 : 200); }
   if ($res === '') q('UPDATE leads_frios SET resultado = NULL WHERE id = ?', [$id]);
   else q('UPDATE leads_frios SET resultado = ?, tentativas = tentativas + 1, ultimo_em = ?, ultimo_por = ? WHERE id = ?', [$res, agora(), $a['usuario'], $id]);
   json_out(['ok' => true, 'msg' => $res ? 'Marcado: ' . FRIOS_RES[$res] . '.' : 'Voltou para a lista.']);
@@ -309,8 +312,8 @@ case 'etapa': {
   /* a indicação andou para frente: botão "Avisar parceiro" abre o WhatsApp dele com os parabéns e o link do app */
   $avisar = null; $ordem = array_flip(['Nova', 'Em contato', 'Em negociação', 'Agendado', 'Instalado']);
   if ($st !== $i['status'] && isset($ordem[$st], $ordem[$i['status']]) && $ordem[$st] > $ordem[$i['status']]) {
-    $par = one('SELECT nome, whatsapp FROM parceiros WHERE id = ?', [$i['parceiro_id']]);
-    if ($par && $par['whatsapp']) {
+    $par = one('SELECT nome, whatsapp, status FROM parceiros WHERE id = ?', [$i['parceiro_id']]);
+    if ($par && $par['whatsapp'] && $par['status'] !== 'interno') {
       $pn = primeiro_nome($par['nome']); $cn = primeiro_nome($nome);
       $link = rtrim(conf('site_url', 'https://www.hunterleague.com.br'), '/') . '/app#suas';
       $txt = match ($st) {
@@ -322,7 +325,7 @@ case 'etapa': {
       $avisar = ['tel' => $par['whatsapp'], 'nome' => $pn, 'txt' => $txt . "\n\nAcompanhe o status no seu app: {$link}\n\nObrigado por indicar! Continue indicando 💚"];
     }
   }
-  json_out(['ok' => true, 'avisar' => $avisar, 'msg' => primeiro_nome($nome) . ($st !== $i['status'] ? ": {$st}." : ': dados salvos.') . ($st === 'Instalado' && $st !== $i['status'] ? ' Bônus de R$ ' . number_format($v, 2, ',', '.') . " (plano {$plano}), liberado após a 1ª fatura paga." : '')]);
+  json_out(['ok' => true, 'avisar' => $avisar, 'msg' => primeiro_nome($nome) . ($st !== $i['status'] ? ": {$st}." : ': dados salvos.') . ($st === 'Instalado' && $st !== $i['status'] && $v > 0 ? ' Bônus de R$ ' . number_format($v, 2, ',', '.') . " (plano {$plano}), liberado após a 1ª fatura paga." : '')]);
 }
 
 case 'liberar': {
