@@ -55,7 +55,7 @@ class Marca {
   el.style.zIndex = String(Math.max(1, 1000 + (this.o.zIndexOffset || 0)));
   if (this.o.interactive === false) el.style.pointerEvents = 'none';
   else { el.style.cursor = 'pointer';
-   el.addEventListener('click', ev => { ev.stopPropagation(); mapa._semDica(); if (this.cli) this.cli(ev); });
+   el.addEventListener('click', ev => { if (mapa._mira()) return; ev.stopPropagation(); mapa._semDica(); if (this.cli) this.cli(ev); });
    if (this.tip) { el.addEventListener('mouseenter', () => mapa._dica(this.tip, ll(this.p), sz ? sz[1] / 2 + 4 : 14)); el.addEventListener('mouseleave', () => mapa._semDica()); } }
   this.m = new ml.Marker({ element:el, anchor, offset }).setLngLat(ll(this.p)).addTo(mapa.ml);
  }
@@ -134,8 +134,10 @@ class Mapa {
    this.ml.getCanvas().style.cursor = f ? 'pointer' : '';
    if (f && f.v.tip) this._dica(f.v.tip, e.lngLat, 0); else if (!this._dicaMarca) this._pop.remove(); });
   this.ml.on('mouseout', () => this._semDica());
-  this.ml.on('click', e => { const f = this._acha(e.point); if (f && f.v.cli) f.v.cli({ latlng:e.lngLat }); });
+  /* marcando ponto ou desenhando região (cursor em cruz): o clique é só do mapa */
+  this.ml.on('click', e => { if (this._mira()) return; const f = this._acha(e.point); if (f && f.v.cli) f.v.cli({ latlng:e.lngLat }); });
  }
+ _mira() { return this.ml.getCanvasContainer().style.cursor === 'crosshair'; }
  _interativas() { const l = []; for (const g of this._grupos) for (const s of ['circ', 'line', 'glow', 'dash', 'fill', 'ext']) if (this.ml.getLayer(g.id + '-' + s)) l.push(g.id + '-' + s); return l; }
  _acha(pt) {
   const fs = this.ml.queryRenderedFeatures([[pt.x - 3, pt.y - 3], [pt.x + 3, pt.y + 3]], { layers:this._interativas(), filter:['==', ['get', 'it'], 1] });
