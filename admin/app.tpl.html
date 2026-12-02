@@ -761,16 +761,19 @@ const naoDeu = i => {
    por isso a próxima ligação sai junto com o resultado. */
 const telUrl = d => 'tel:+55' + String(d || '').replace(/\D/g, '');
 const discar = d => { const a = document.createElement('a'); a.href = telUrl(d); a.style.display = 'none'; document.body.appendChild(a); a.click(); a.remove(); };
-const FILA_COLS = [['Nova', 'Novas'], ['Em contato', 'Em contato'], ['Em negociação', 'Em negociação'], ['Agendado', 'Agendado']];
+const FILA_COLS = [['Nova', 'Novas'], ['Em contato', 'Em contato'], ['Em negociação', 'Em negociação'], ['Agendado', 'Agendado'], ['frios', 'Leads frios']];
+/* leads frios na fila: vêm da aba Leads frios (só os 'a ligar'); a marca de 'já liguei hoje' usa a chave f+id para não misturar com as indicações */
+const FR_ALIGAR = f => !f.res || f.res === 'nao_atendeu' || f.res === 'retornar';
+const filaChave = id => (fila && fila.col === 'frios' ? 'f' : '') + id;
 const FILA_K = 'hl_fila', FILA_HOJE = 'hl_fila_hoje';
 let fila = null;
 const filaHoje = () => { try { const x = JSON.parse(localStorage.getItem(FILA_HOJE) || '{}'); return x.d === hojeISO() ? x : { d:hojeISO(), ids:{} }; } catch (e) { return { d:hojeISO(), ids:{} }; } };
 const filaMarca = (id, res) => { const x = filaHoje(); x.ids[id] = res; try { localStorage.setItem(FILA_HOJE, JSON.stringify(x)); } catch (e) {} };
 const filaSalva = () => { try { fila ? sessionStorage.setItem(FILA_K, JSON.stringify(fila)) : sessionStorage.removeItem(FILA_K); } catch (e) {} };
-const filaItem = () => fila && cache.inds ? cache.inds.find(i => i.id === fila.ids[fila.pos]) : null;
+const filaItem = () => !fila ? null : fila.col === 'frios' ? (cache.frios || []).find(f => f.id === fila.ids[fila.pos]) || null : cache.inds ? cache.inds.find(i => i.id === fila.ids[fila.pos]) : null;
 const filaIni = () => {
  const lista = cache.inds || [], hj = filaHoje();
- const conta = k => lista.filter(i => colDe(i) === k && i.tel_d).length;
+ const conta = k => k === 'frios' ? (cache.frios || []).filter(f => FR_ALIGAR(f) && f.tel_d).length : lista.filter(i => colDe(i) === k && i.tel_d).length;
  const j = jan(`<h2 class="bs">Fila de chamadas</h2><p class="sub">Liga um por um pelo GoTo. Quando a ligação acabar, toque no resultado e a próxima já começa a chamar.</p>
   <p class="sub" style="margin:14px 0 8px">Quem entra na fila</p><div class="opcs" id="fq-col">${FILA_COLS.map(([k, t], n) => `<button type="button" data-c="${h(k)}" aria-pressed="${n === 0}">${h(t)} (${conta(k)})</button>`).join('')}</div>
   <label style="display:flex;gap:8px;align-items:center;margin-top:14px"><input type="checkbox" id="fq-hoje" checked><span>Pular quem já liguei hoje (${Object.keys(hj.ids).length})</span></label>
@@ -781,7 +784,8 @@ const filaIni = () => {
  j.querySelector('#fq-col').addEventListener('click', ev => { const b = ev.target.closest('[data-c]'); if (!b) return; col = b.dataset.c; j.querySelectorAll('#fq-col [data-c]').forEach(x => x.setAttribute('aria-pressed', x === b)); });
  j.querySelector('#fq-ok').addEventListener('click', () => {
   const pula = j.querySelector('#fq-hoje').checked;
-  const ids = lista.filter(i => colDe(i) === col && i.tel_d && !(pula && hj.ids[i.id])).sort((a, b) => a.id - b.id).map(i => i.id);
+  const ids = col === 'frios' ? (cache.frios || []).filter(f => FR_ALIGAR(f) && f.tel_d && !(pula && hj.ids['f' + f.id])).map(f => f.id)
+   : lista.filter(i => colDe(i) === col && i.tel_d && !(pula && hj.ids[i.id])).sort((a, b) => a.id - b.id).map(i => i.id);
   if (!ids.length) return toast('Ninguém para ligar nessa etapa' + (pula ? ' (todos já foram chamados hoje).' : '.'), true);
   fila = { col, ids, pos:0, auto:j.querySelector('#fq-auto').checked, tent:{}, feitas:0, pausa:false };
   fechaJan(); filaLiga(); /* este clique é o "toque" que libera o discador */
@@ -795,14 +799,20 @@ const filaDraw = (motivos) => {
  while (fila.pos < fila.ids.length && !filaItem()) fila.pos++;
  const i = filaItem(); if (!i) return filaFim();
  if (!p) { p = document.createElement('div'); p.id = 'fila'; p.className = 'fila ch'; p.setAttribute('role', 'region'); p.setAttribute('aria-label', 'Fila de chamadas'); document.body.appendChild(p); }
- const t = fila.tent[i.id] || 0, prox = PROX[i.status];
+ const t = fila.tent[i.id] || 0, prox = PROX[i.status], fr = fila.col === 'frios';
  const nome = (FILA_COLS.find(c => c[0] === fila.col) || [0, fila.col])[1];
  p.innerHTML = `<div class="fl-t">${I.fone}Fila · ${h(nome)}<span>${fila.pos + 1} de ${fila.ids.length}</span><button class="ico" type="button" data-fl="sair" aria-label="Encerrar a fila" title="Encerrar a fila">${I.x}</button></div>
   <div class="fl-nm">${h(i.nome)}</div>
-  <div class="fl-tel"><a href="${telUrl(i.tel_d)}" data-fl="rediscar">${h(i.tel)}</a><span class="cod">${h(i.parceiro.codigo)}</span><span>${h(i.parceiro.nome)}</span>${t > 1 ? `<span class="chip">${t}ª tentativa</span>` : ''}</div>
+  <div class="fl-tel"><a href="${telUrl(i.tel_d)}" data-fl="rediscar">${h(i.tel)}</a>${fr ? `<span>${h(i.extra || 'lead frio')}</span>` : `<span class="cod">${h(i.parceiro.codigo)}</span><span>${h(i.parceiro.nome)}</span>`}${t > 1 ? `<span class="chip">${t}ª tentativa</span>` : ''}</div>
   ${fila.pausa ? `<p class="fl-st pausa">Fila pausada. Toque em <b>Ligar</b> para chamar ${h(primeiroNome(i.nome))}.</p>` : `<p class="fl-st">📞 Chamando no GoTo… Quando desligar, toque no resultado${fila.auto ? ' e a próxima já chama' : ''}.</p>`}
   ${motivos ? `<p class="sub" style="margin:0">Motivo (o parceiro vê no app):</p><div class="opcs">${MOTIVOS.map(m => `<button type="button" data-flm="${h(m)}">${h(m)}</button>`).join('')}</div><div class="fl-rod"><button class="lk" type="button" data-fl="volta">Voltar</button></div>`
   : fila.pausa ? `<div class="fl-res"><button class="btn lg" type="button" data-fl="rediscar">${I.fone}Ligar</button><button class="btn g" type="button" data-fl="pular">Pular</button><button class="btn g" type="button" data-fl="sair">Encerrar</button></div>`
+  : fr ? `<div class="fl-res">
+   <button class="btn ok" type="button" data-fl="falei">Em contato ▸ funil</button><button class="btn ok" type="button" data-fl="interessado">✓ Interessado ▸</button>
+   <button class="btn" type="button" data-fl="nao">Não atendeu</button><button class="btn g" type="button" data-fl="depois">Ligar depois</button>
+   <button class="btn g" type="button" data-fl="naoquer">Não quer</button><button class="btn g" type="button" data-fl="errado">Nº errado</button><button class="btn g" type="button" data-fl="pular">Pular</button></div>
+  <div class="fl-rod"><label><input type="checkbox" data-fl-auto ${fila.auto ? 'checked' : ''}>Próxima sozinha</label><button class="lk" type="button" data-fl="rediscar">Ligar de novo</button><button class="lk" type="button" data-fl="pausa">Pausar</button></div>
+  <div class="fl-rod">Teclas: <kbd>F</kbd> em contato · <kbd>I</kbd> interessado · <kbd>N</kbd> não atendeu · <kbd>P</kbd> pular</div>`
   : `<div class="fl-res">
    <button class="btn ok${prox ? '' : ' lg'}" type="button" data-fl="falei">Falei${prox && fila.col === 'Nova' ? ' ▸ Em contato' : ''}</button>
    ${prox && fila.col !== 'Nova' ? `<button class="btn ok" type="button" data-fl="avanca">${h(prox)} ▸</button>` : `<button class="btn" type="button" data-fl="nao">Não atendeu</button>`}
@@ -820,17 +830,28 @@ const filaGrava = async (id, dados) => {
  toast(r.msg); avisaParceiro(r.avisar); const rr = await api('indicacoes'); if (rr.itens) cache.inds = rr.itens;
  if (pagina === 'indicacoes' && $('#ind-lista')) indDraw(); atualizaResumo();
 };
+/* lead frio: grava o resultado (em contato / interessado levam para o funil) */
+const friosGrava = async (id, res, nome, volta) => {
+ const r = await api('frios_res', { id, res: res === 'nao_atendeu' && volta ? 'nao_atendeu' : res });
+ if (r.erro) return toast(r.erro, true);
+ toast(res === 'nao_atendeu' ? `${primeiroNome(nome)}: não atendeu${volta ? '. Tento de novo no fim da fila' : ''}.` : r.msg);
+ const [rf, ri] = await Promise.all([api('frios'), r.funil ? api('indicacoes') : Promise.resolve(null)]);
+ if (rf.itens) { cache.frios = rf.itens; cache.friosLotes = rf.lotes || []; } if (ri && ri.itens) cache.inds = ri.itens;
+ if (pagina === 'indicacoes' && $('#ind-lista')) indDraw(); if (r.funil) atualizaResumo();
+};
 /* resultado: anda a fila e liga a próxima AGORA (dentro do toque), depois grava no servidor */
 const filaRes = (res, motivo) => {
  const i = filaItem(); if (!i) return filaFim();
  const id = i.id, prox = PROX[i.status];
  const volta = res === 'nao' && (fila.tent[id] || 0) < 2;
  if (volta) fila.ids.push(id); /* não atendeu: tenta mais uma vez no fim da fila */
- if (res !== 'pular') { fila.feitas++; filaMarca(id, res); }
+ if (res !== 'pular') { fila.feitas++; filaMarca(filaChave(id), res); }
+ const fr = fila.col === 'frios';
  fila.pos++;
  if (fila.pos >= fila.ids.length) { filaFim(); }
  else if (fila.auto) filaLiga();
  else { fila.pausa = true; filaSalva(); filaDraw(); }
+ if (fr) { const m = { falei:'em_contato', interessado:'interessado', nao:'nao_atendeu', depois:'retornar', naoquer:'nao_quer', errado:'numero_errado' }[res]; if (m) friosGrava(id, m, i.nome, volta); return; }
  if (res === 'falei' && prox && i.status === 'Nova') filaGrava(id, { status:prox });
  else if (res === 'avanca' && prox) filaGrava(id, { status:prox });
  else if (res === 'naodeu') filaGrava(id, { status:'Não instalado', motivo });
@@ -851,11 +872,11 @@ document.addEventListener('click', e => {
 document.addEventListener('change', e => { if (e.target.matches('[data-fl-auto]') && fila) { fila.auto = e.target.checked; filaSalva(); } });
 addEventListener('keydown', e => {
  if (!fila || fila.pausa || janAberta || e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
- const k = e.key.toLowerCase(), mapa = { f:'falei', n:'nao', p:'pular' };
- if (mapa[k]) { e.preventDefault(); filaRes(mapa[k]); } else if (k === 'x') { e.preventDefault(); filaDraw(true); }
+ const k = e.key.toLowerCase(), mapa = fila.col === 'frios' ? { f:'falei', i:'interessado', n:'nao', p:'pular' } : { f:'falei', n:'nao', p:'pular' };
+ if (mapa[k]) { e.preventDefault(); filaRes(mapa[k]); } else if (k === 'x' && fila.col !== 'frios') { e.preventDefault(); filaDraw(true); }
 });
 /* recarregou a página no meio da fila: o painel volta pausado (não liga sozinho sem um toque) */
-(() => { try { const x = JSON.parse(sessionStorage.getItem(FILA_K) || 'null'); if (x && x.ids && x.ids.length) { fila = Object.assign(x, { pausa:true }); api('indicacoes').then(r => { if (r.itens && !cache.inds) cache.inds = r.itens; if (fila && cache.inds) filaDraw(); }); } } catch (e) {} })();
+(() => { try { const x = JSON.parse(sessionStorage.getItem(FILA_K) || 'null'); if (x && x.ids && x.ids.length) { fila = Object.assign(x, { pausa:true }); if (fila.col === 'frios') api('frios').then(r => { if (r.itens && !cache.frios) cache.frios = r.itens; if (fila) filaDraw(); }); else api('indicacoes').then(r => { if (r.itens && !cache.inds) cache.inds = r.itens; if (fila && cache.inds) filaDraw(); }); } } catch (e) {} })();
 document.addEventListener('click', e => {
  const aba = e.target.closest('[data-aba]'); if (aba) { indAba = aba.dataset.aba; indDraw(); return; }
  const kc = e.target.closest('[data-kc]'); if (kc) { indCol = kc.dataset.kc; indDraw(); return; }
