@@ -99,7 +99,7 @@ body.pj .loja,body.pf .loja{display:block}
   <div class="field"><label for="whatsapp">WhatsApp com DDD</label><div class="inp"><input id="whatsapp" inputmode="tel" maxlength="16" placeholder="(34) 99999-9999" autocomplete="tel-national"></div><p class="msg" data-m="whatsapp"></p></div>
   <div class="g2c"><div class="field"><label for="uf">Estado</label><div class="inp"><select id="uf" autocomplete="address-level1"><option value="">Escolha</option></select></div></div>
   <div class="field"><label for="cidade">Cidade</label><div class="inp"><select id="cidade" disabled autocomplete="address-level2"><option value="">Escolha o estado</option></select></div></div></div>
-  <p class="msg" data-m="cidade"></p><p class="help" id="cid-h">Mais de 300 cidades com fibra Nio em todo o Brasil.</p>
+  <p class="msg" data-m="cidade"></p><p class="help" id="cid-h">Internet fibra em mais de 323 cidades em todo o Brasil.</p>
   <div class="field"><label for="email">E-mail</label><div class="inp"><input id="email" type="email" inputmode="email" autocomplete="email" maxlength="120"></div><p class="msg" data-m="email"></p></div>
 
   <p class="step">3 · Para receber</p>
@@ -158,10 +158,10 @@ body.pj .loja,body.pf .loja{display:block}
   ufSel.innerHTML = '<option value="">Escolha</option>' + ufs.map(u => `<option value="${u}">${cEsc(UFN[u] || u)}</option>`).join(''); };
  const cidDraw = () => { const uf = ufSel.value; const l = CID.filter(c => c[1] === uf).sort((a, b) => a[0].localeCompare(b[0], 'pt'));
   cidSel.disabled = !uf; cidSel.innerHTML = `<option value="">${uf ? 'Escolha a cidade' : 'Escolha o estado'}</option>` + l.map(c => `<option value="${cEsc(c[0] + ' - ' + c[1])}">${cEsc(c[0])}</option>`).join('');
-  $('#cid-h').textContent = uf ? `${l.length} ${l.length === 1 ? 'cidade' : 'cidades'} com fibra Nio em ${UFN[uf] || uf}.` : 'Mais de 300 cidades com fibra Nio em todo o Brasil.'; };
+  $('#cid-h').textContent = uf ? `${l.length} ${l.length === 1 ? 'cidade' : 'cidades'} com internet fibra em ${UFN[uf] || uf}.` : 'Internet fibra em mais de 323 cidades em todo o Brasil.'; };
  ufSel.addEventListener('change', () => { cidDraw(); marca('cidade', ''); });
  cidSel.addEventListener('change', () => { marca('cidade', ''); const c = CID.find(x => x[0] + ' - ' + x[1] === cidSel.value);
-  $('#cid-h').textContent = !c ? '' : c[2] ? '🔥 Cidade com oferta promocional: planos com 50% de desconto.' : 'Cidade com fibra Nio ✓ (tabela de preço cheio).'; });
+  $('#cid-h').textContent = !c ? '' : c[2] ? '🔥 Cidade com oferta promocional: planos com 50% de desconto.' : 'Cidade com internet fibra ✓ (tabela de preço cheio).'; });
  ufDraw();
  if (API) fetch('/api/cidades.php').then(r => r.json()).then(j => { if (j.lista && j.lista.length) { const u = ufSel.value, c = cidSel.value; CID = j.lista; ufDraw(); if (u) { ufSel.value = u; cidDraw(); cidSel.value = c; } } }).catch(() => {});
  $('#f').addEventListener('submit', e => {

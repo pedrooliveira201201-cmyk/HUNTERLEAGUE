@@ -205,7 +205,7 @@ textarea{width:100%;min-height:130px;margin-top:10px;padding:12px;border:1px sol
 
  /* 3) avisar um por um: abre o WhatsApp do parceiro na conversa do contato, com a mensagem do roteiro */
  const V = {
-  oficial:['Oficial', n => `Oi${n ? ', ' + n : ''}! Passei seu contato pro pessoal da CALLNET, parceira da Nio Fibra. Eles vão te ligar pra mostrar a internet. Atende, que é coisa boa!`],
+  oficial:['Oficial', n => `Oi${n ? ', ' + n : ''}! Passei seu contato pro pessoal da CALLNET. Eles vão te ligar pra mostrar a internet. Atende, que é coisa boa!`],
   curta:['Curta', n => `Fala${n ? ', ' + n : ''}! Fechei uma parceria nova aqui no meu negócio e passei seu contato pra eles te apresentarem um serviço. Escuta eles, é coisa boa`],
   oferta:['Com a oferta', n => `Oi${n ? ', ' + n : ''}! Tô indicando uma internet de fibra aqui em Araguari, a partir de R$ ${B.preco} e com preço garantido em contrato até 2030. Passei seu número pro pessoal te chamar.` + (B.link ? `\n\nSe quiser já falar com eles: ${B.link}` : '')],
   atender:['Pedindo para atender', n => `${n ? n + ', p' : 'P'}assei seu contato pro pessoal da CALLNET, são meus parceiros. Eles vão te chamar no WhatsApp, atende que é coisa boa. Qualquer coisa me fala.`] };

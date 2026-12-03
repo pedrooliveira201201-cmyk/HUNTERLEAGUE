@@ -125,6 +125,11 @@ body.compact .sub{display:none}
 .tile{position:relative;display:grid;place-items:center;width:100%;aspect-ratio:4/3;border:0;padding:0;cursor:pointer;background:var(--nio);clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px);transition:transform .14s ease,filter .2s;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 .nlw{display:inline-flex;flex-direction:column;align-items:center;gap:.3em;line-height:1;color:#14412A}
 .nlw .pa{font:800 9px/1 "Plus Jakarta Sans",sans-serif;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap}
+.fwm{font:800 1em/1 "Plus Jakarta Sans",sans-serif;letter-spacing:-.02em;color:#14412A;white-space:nowrap}
+.tile .fwm{font-size:clamp(24px,7vw,34px);white-space:normal;text-align:center}
+.tile:only-child .fwm{font-size:26px;text-align:left}
+.bh .fwm{font-size:22px}.plaq .fwm{font-size:17px}.qin .fwm{font-size:24px}
+.tile .meta small.com{font-size:10px;font-weight:700;opacity:.65;margin-top:2px}
 .tile .nlw{width:56%;pointer-events:none}
 .tile .nlogo{width:100%;height:auto}
 .tile .nlw .pa{font-size:clamp(8px,2.5vw,11px)}
@@ -135,7 +140,7 @@ body.compact .sub{display:none}
 
 .grid:has(> .tile:only-child){grid-template-columns:minmax(0,1fr)}
 .tile:only-child{aspect-ratio:auto;height:84px;display:flex;align-items:center;gap:16px;padding:0 18px 0 22px;text-align:left}
-.tile:only-child .nlw{width:100px;flex:none}
+.tile:only-child .nlw{width:auto;flex:none}
 .tile:only-child .nlw .pa{font-size:7.5px;letter-spacing:.06em}
 .tile .meta{display:none}
 .tile:only-child .meta{display:flex;flex-direction:column;margin-left:auto;text-align:right;color:#14412A;font-family:"Plus Jakarta Sans",sans-serif;line-height:1.15}
@@ -835,9 +840,9 @@ body.offline:not(.sigback) .map{opacity:.18}
  <div class="dock rise d3">
  <p class="lab" id="lab">Marcas</p>
  <div class="grid" role="list" aria-labelledby="lab">
-  <button class="tile" id="nio" type="button" role="listitem" aria-label="Nio: ver as ofertas">
-   <span class="nlw"><svg class="nlogo" viewBox="0 9.5 86 29" fill="none" aria-hidden="true"><path d="M46.3894 14.5458C46.3894 11.8163 44.1822 9.60352 41.4595 9.60352C38.7367 9.60352 36.5295 11.8163 36.5295 14.5458V33.399C36.5295 36.1286 38.7367 38.3414 41.4595 38.3414C44.1822 38.3414 46.3894 36.1286 46.3894 33.399V14.5458Z" fill="url(#nio-g)"/><path d="M52.1025 23.9792C52.1025 15.3844 58.3963 9.61719 68.7062 9.61719C79.0161 9.61719 85.1485 15.3293 85.1485 23.9792C85.1485 32.6292 79.0711 38.3413 68.7062 38.3413C58.3414 38.3413 52.1025 32.5741 52.1025 23.9792ZM68.7062 33.9879C75.1632 33.9879 78.8529 29.7998 78.8529 23.9792C78.8529 18.1586 75.1632 13.9706 68.7062 13.9706C62.2492 13.9706 58.3963 18.1052 58.3963 23.9792C58.3963 29.8532 62.3575 33.9879 68.7062 33.9879Z" fill="#14412A"/><path d="M41.4595 19.5048C44.1822 19.5048 46.3894 17.292 46.3894 14.5624C46.3894 11.8329 44.1822 9.62012 41.4595 9.62012C38.7367 9.62012 36.5295 11.8329 36.5295 14.5624C36.5295 17.292 38.7367 19.5048 41.4595 19.5048Z" fill="#14412A"/><path d="M17.8508 9.61719C12.1101 9.61719 8.5028 11.756 6.45526 14.2427V10.2698H0.0515137V37.742H6.45526V23.3266C6.45526 17.6145 10.2532 14.296 15.8977 14.296C21.0526 14.296 23.7117 17.0152 23.7117 22.4552V37.742H30.1154V21.205C30.1154 13.7519 25.8829 9.61719 17.8525 9.61719H17.8508Z" fill="#14412A"/></svg><span class="pa">Parceiro autorizado</span></span>
-   <span class="meta"><b>323 cidades</b><span>com fibra Nio</span></span>
+  <button class="tile" id="nio" type="button" role="listitem" aria-label="Internet fibra: ver as ofertas">
+   <span class="nlw fw"><b class="fwm">Internet<br>fibra</b></span>
+   <span class="meta"><b>+323 cidades</b><span>Venda internet fibra em mais de 323 cidades</span><small class="com">com a Nio Fibra</small></span>
    <svg class="arr" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" stroke="#14412A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
   </button>
  </div>
@@ -847,15 +852,15 @@ body.offline:not(.sigback) .map{opacity:.18}
 
 <!-- tela da Nio -->
 <div class="morph" id="morph" aria-hidden="true"></div>
-<section class="brand" id="brand" role="dialog" aria-modal="true" aria-label="Nio" hidden>
+<section class="brand" id="brand" role="dialog" aria-modal="true" aria-label="Internet fibra" hidden>
  <div class="bh">
-  <span class="nlw"><svg class="nlogo" viewBox="0 9.5 86 29" fill="none" aria-hidden="true"><path d="M46.3894 14.5458C46.3894 11.8163 44.1822 9.60352 41.4595 9.60352C38.7367 9.60352 36.5295 11.8163 36.5295 14.5458V33.399C36.5295 36.1286 38.7367 38.3414 41.4595 38.3414C44.1822 38.3414 46.3894 36.1286 46.3894 33.399V14.5458Z" fill="url(#nio-g)"/><path d="M52.1025 23.9792C52.1025 15.3844 58.3963 9.61719 68.7062 9.61719C79.0161 9.61719 85.1485 15.3293 85.1485 23.9792C85.1485 32.6292 79.0711 38.3413 68.7062 38.3413C58.3414 38.3413 52.1025 32.5741 52.1025 23.9792ZM68.7062 33.9879C75.1632 33.9879 78.8529 29.7998 78.8529 23.9792C78.8529 18.1586 75.1632 13.9706 68.7062 13.9706C62.2492 13.9706 58.3963 18.1052 58.3963 23.9792C58.3963 29.8532 62.3575 33.9879 68.7062 33.9879Z" fill="#14412A"/><path d="M41.4595 19.5048C44.1822 19.5048 46.3894 17.292 46.3894 14.5624C46.3894 11.8329 44.1822 9.62012 41.4595 9.62012C38.7367 9.62012 36.5295 11.8329 36.5295 14.5624C36.5295 17.292 38.7367 19.5048 41.4595 19.5048Z" fill="#14412A"/><path d="M17.8508 9.61719C12.1101 9.61719 8.5028 11.756 6.45526 14.2427V10.2698H0.0515137V37.742H6.45526V23.3266C6.45526 17.6145 10.2532 14.296 15.8977 14.296C21.0526 14.296 23.7117 17.0152 23.7117 22.4552V37.742H30.1154V21.205C30.1154 13.7519 25.8829 9.61719 17.8525 9.61719H17.8508Z" fill="#14412A"/></svg><span class="pa">Parceiro autorizado</span></span>
+  <span class="nlw fw"><b class="fwm">Internet fibra</b></span>
   <button class="how" id="how" type="button" aria-label="Como funciona"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9.5" stroke="currentColor" stroke-width="2"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.4 2.4c-.6.3-1 .8-1 1.5v.6M12 16.8v.2" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
   <button class="swap" id="back" type="button" aria-label="Trocar de marca"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" stroke="currentColor" stroke-width="2.2"/><rect x="13.5" y="3" width="7.5" height="7.5" stroke="currentColor" stroke-width="2.2"/><rect x="3" y="13.5" width="7.5" height="7.5" stroke="currentColor" stroke-width="2.2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" stroke="currentColor" stroke-width="2.2"/></svg>Marcas</button>
  </div>
  <div class="bb">
   <button class="stand" id="qr-open" type="button" aria-label="Mostrar meu QR Code em tela cheia">
-   <span class="acr"><span class="plaq"><span class="quem" id="quem">Loja do Erick indica</span><span class="nlw"><svg class="nlogo" viewBox="0 9.5 86 29" fill="none" aria-hidden="true"><path d="M46.3894 14.5458C46.3894 11.8163 44.1822 9.60352 41.4595 9.60352C38.7367 9.60352 36.5295 11.8163 36.5295 14.5458V33.399C36.5295 36.1286 38.7367 38.3414 41.4595 38.3414C44.1822 38.3414 46.3894 36.1286 46.3894 33.399V14.5458Z" fill="url(#nio-g)"/><path d="M52.1025 23.9792C52.1025 15.3844 58.3963 9.61719 68.7062 9.61719C79.0161 9.61719 85.1485 15.3293 85.1485 23.9792C85.1485 32.6292 79.0711 38.3413 68.7062 38.3413C58.3414 38.3413 52.1025 32.5741 52.1025 23.9792ZM68.7062 33.9879C75.1632 33.9879 78.8529 29.7998 78.8529 23.9792C78.8529 18.1586 75.1632 13.9706 68.7062 13.9706C62.2492 13.9706 58.3963 18.1052 58.3963 23.9792C58.3963 29.8532 62.3575 33.9879 68.7062 33.9879Z" fill="#14412A"/><path d="M41.4595 19.5048C44.1822 19.5048 46.3894 17.292 46.3894 14.5624C46.3894 11.8329 44.1822 9.62012 41.4595 9.62012C38.7367 9.62012 36.5295 11.8329 36.5295 14.5624C36.5295 17.292 38.7367 19.5048 41.4595 19.5048Z" fill="#14412A"/><path d="M17.8508 9.61719C12.1101 9.61719 8.5028 11.756 6.45526 14.2427V10.2698H0.0515137V37.742H6.45526V23.3266C6.45526 17.6145 10.2532 14.296 15.8977 14.296C21.0526 14.296 23.7117 17.0152 23.7117 22.4552V37.742H30.1154V21.205C30.1154 13.7519 25.8829 9.61719 17.8525 9.61719H17.8508Z" fill="#14412A"/></svg><span class="pa">Parceiro autorizado</span></span> __QR__<small>Aponte a câmera</small></span></span>
+   <span class="acr"><span class="plaq"><span class="quem" id="quem">Loja do Erick indica</span><span class="nlw fw"><b class="fwm">Internet fibra</b></span> __QR__<small>Aponte a câmera</small></span></span>
    <span class="foot"></span><span class="sombra"></span>
    <span class="say">Cliente quer internet?<span>Mostre isto.</span></span>
    <span class="tap"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 11V5a1.8 1.8 0 0 1 3.6 0v5l4.6.8a2 2 0 0 1 1.6 2.3L18 18.5a3 3 0 0 1-3 2.5h-3.6a3 3 0 0 1-2.4-1.2L5.4 15a1.7 1.7 0 0 1 2.6-2.2z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg>Toque para abrir grande</span>
@@ -871,25 +876,25 @@ body.offline:not(.sigback) .map{opacity:.18}
    <button type="button" id="share" class="zap"><span class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 20l1.6-4.4A8 8 0 1 1 8.5 18.6z" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/><path d="M9 10.5c.4 1.8 1.8 3.3 3.8 3.9l1-1 1.8.9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Mandar no Zap</button>
   </div>
 
-  <button type="button" class="indicar" id="a-ind"><span class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="9.5" cy="8" r="3.6" stroke="currentColor" stroke-width="2"/><path d="M3 20c.7-3.6 3.3-5.6 6.5-5.6 1.3 0 2.5.3 3.5 1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M18 13v7M14.5 16.5h7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span><span><b>Indicar um cliente</b><small>A CallNet chama ele no WhatsApp</small></span><svg class="ar" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <button type="button" class="indicar" id="a-ind"><span class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="9.5" cy="8" r="3.6" stroke="currentColor" stroke-width="2"/><path d="M3 20c.7-3.6 3.3-5.6 6.5-5.6 1.3 0 2.5.3 3.5 1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M18 13v7M14.5 16.5h7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span><span><b>Indicar cliente manualmente</b><small>Você digita os dados e a CallNet chama ele no WhatsApp</small></span><svg class="ar" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 
   <div class="parado" id="parado" hidden></div>
   <h3 class="sec" id="suas" style="scroll-margin-top:80px">Suas indicações <small id="ex">exemplo</small></h3>
   <ol class="inds" id="inds"></ol>
 
-  <h3 class="sec">Planos Nio</h3>
+  <h3 class="sec">Planos de internet fibra</h3>
   <p class="city" id="city"></p>
   <div class="rail" id="rail"></div>
   <div class="dots" id="pdots" aria-hidden="true"></div>
   <p class="fine">Preço fixo em contrato até janeiro de 2030. Serviço sujeito a disponibilidade técnica.</p>
-  <p class="oficial">CALLNET BRASIL BPO LTDA · Parceira oficial Nio Fibra</p>
+  <p class="oficial">CALLNET BRASIL BPO LTDA</p>
  </div>
 </section>
 
 <section class="qrfull" id="qrfull" role="dialog" aria-modal="true" aria-label="Meu QR Code" hidden>
  <button class="qx" id="qr-close" type="button" aria-label="Fechar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
  <div class="qin">
-  <span class="nlw"><svg class="nlogo" viewBox="0 9.5 86 29" fill="none" aria-hidden="true"><path d="M46.3894 14.5458C46.3894 11.8163 44.1822 9.60352 41.4595 9.60352C38.7367 9.60352 36.5295 11.8163 36.5295 14.5458V33.399C36.5295 36.1286 38.7367 38.3414 41.4595 38.3414C44.1822 38.3414 46.3894 36.1286 46.3894 33.399V14.5458Z" fill="url(#nio-g)"/><path d="M52.1025 23.9792C52.1025 15.3844 58.3963 9.61719 68.7062 9.61719C79.0161 9.61719 85.1485 15.3293 85.1485 23.9792C85.1485 32.6292 79.0711 38.3413 68.7062 38.3413C58.3414 38.3413 52.1025 32.5741 52.1025 23.9792ZM68.7062 33.9879C75.1632 33.9879 78.8529 29.7998 78.8529 23.9792C78.8529 18.1586 75.1632 13.9706 68.7062 13.9706C62.2492 13.9706 58.3963 18.1052 58.3963 23.9792C58.3963 29.8532 62.3575 33.9879 68.7062 33.9879Z" fill="#14412A"/><path d="M41.4595 19.5048C44.1822 19.5048 46.3894 17.292 46.3894 14.5624C46.3894 11.8329 44.1822 9.62012 41.4595 9.62012C38.7367 9.62012 36.5295 11.8329 36.5295 14.5624C36.5295 17.292 38.7367 19.5048 41.4595 19.5048Z" fill="#14412A"/><path d="M17.8508 9.61719C12.1101 9.61719 8.5028 11.756 6.45526 14.2427V10.2698H0.0515137V37.742H6.45526V23.3266C6.45526 17.6145 10.2532 14.296 15.8977 14.296C21.0526 14.296 23.7117 17.0152 23.7117 22.4552V37.742H30.1154V21.205C30.1154 13.7519 25.8829 9.61719 17.8525 9.61719H17.8508Z" fill="#14412A"/></svg><span class="pa">Parceiro autorizado</span></span>
+  <span class="nlw fw"><b class="fwm">Internet fibra</b></span>
   <p class="qh">Aponte a câmera do celular</p>
   <div class="qbox">__QR__</div>
   <p class="qs">Você cai direto no WhatsApp da CallNet</p>
@@ -902,7 +907,7 @@ body.offline:not(.sigback) .map{opacity:.18}
  </div>
 </section>
 
-<section class="qrfull" id="planfull" role="dialog" aria-modal="true" aria-label="Plano Nio" hidden>
+<section class="qrfull" id="planfull" role="dialog" aria-modal="true" aria-label="Plano de internet fibra" hidden>
  <button class="qx" id="pf-close" type="button" aria-label="Fechar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
  <div class="pf" id="pf" aria-live="polite"></div>
  <div class="pnav">
@@ -931,7 +936,7 @@ body.offline:not(.sigback) .map{opacity:.18}
    <svg class="g-draw" viewBox="0 0 200 170" aria-hidden="true"><path d="M40 92l50-42 50 42"/><path d="M52 82v66h76V82"/><rect x="64" y="98" width="24" height="20" rx="2" class="fill"/><path d="M104 148v-30h14v30"/><path d="M10 148h180"/><g class="coin"><circle cx="160" cy="54" r="24" class="lite"/><path d="M152 46h12a5 5 0 0 1 0 10h-8a5 5 0 0 0 0 10h12M160 40v6M160 66v6"/></g></svg>
    <span class="gnum">3</span>
    <h2>Instalou, você ganha</h2>
-   <p id="g3-p">Cada casa que liga a Nio pelo seu QR vale o valor do plano em bônus pra você.</p>
+   <p id="g3-p">Cada casa que liga a internet pelo seu QR vale o valor do plano em bônus pra você.</p>
   </div>
  </div>
  <div class="gfoot">
@@ -964,7 +969,7 @@ body.offline:not(.sigback) .map{opacity:.18}
 <section class="sheet nio tall" id="s-ind" role="dialog" aria-modal="true" aria-labelledby="si-t">
  <div class="grab"></div>
  <form id="f-ind" novalidate>
-  <h3 id="si-t">Indicar um cliente</h3>
+  <h3 id="si-t">Indicar cliente manualmente</h3>
   <p class="fsub">A CallNet chama o cliente no WhatsApp. Você acompanha em "Suas indicações".</p>
   <label class="fl">Nome do cliente<input id="i-nome" autocomplete="off" maxlength="120" enterkeyhint="next"></label><p class="fe" data-e="nome"></p>
   <label class="fl">WhatsApp do cliente<input id="i-tel" inputmode="tel" maxlength="16" placeholder="(34) 99999-9999" autocomplete="off" enterkeyhint="next"></label><p class="fe" data-e="tel"></p>
@@ -1020,13 +1025,13 @@ body.offline:not(.sigback) .map{opacity:.18}
 <section class="comprov aviso" id="aviso-nio" role="dialog" aria-modal="true" aria-labelledby="av-t" hidden>
  <div class="avcard">
   <p class="avt" id="av-t"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3 2.5 20h19L12 3Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M12 10v4.5M12 17.2v.3" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>Aviso</p>
-  <p class="avx">A Nio não tem relação com os pagamentos de bônus e prêmios. Tudo é promovido e de responsabilidade da <b>CALLNET BRASIL BPO LTDA</b>.</p>
+  <p class="avx">O programa, os bônus e os prêmios são promovidos e de responsabilidade da <b>CALLNET BRASIL BPO LTDA</b>.</p>
   <div class="avbtn"><button type="button" class="sec2" id="av-x">Voltar</button><button type="button" id="av-ok">Entendi</button></div>
  </div>
 </section>
 <section class="comprov" id="demo-wa" role="dialog" aria-modal="true" aria-label="Mensagem do cliente" hidden>
  <div class="chat">
-  <div class="chtop"><span class="chav">N</span><div><b>CallNet · Nio Fibra</b><small>WhatsApp (34) 2028-1071</small></div></div>
+  <div class="chtop"><span class="chav">C</span><div><b>CallNet · Internet fibra</b><small>WhatsApp (34) 2028-1071</small></div></div>
   <div class="chbody"><p class="bub"><span id="dw-msg"></span><small>agora ✓✓</small></p><p class="bub2">Oi! Aqui é da CallNet 😊 Vou te passar os planos da sua rua. Qual é o seu CEP?<small>agora</small></p></div>
   <p class="chnota">O cliente aponta a câmera, toca no link e a conversa já abre com o código do parceiro. O atendimento registra a indicação no painel.</p>
  </div>
@@ -1110,7 +1115,7 @@ body.offline:not(.sigback) .map{opacity:.18}
    <div class="dgrid">
     <button type="button" data-demo="wa"><b>O cliente lê o QR</b><small>Mostra a mensagem que chega no WhatsApp</small></button>
     <button type="button" data-demo="inst"><b>Uma casa ligou</b><small>Indicação vira instalada e a casa acende</small></button>
-    <button type="button" data-demo="indicar"><b>Indicar um cliente</b><small>Abre o formulário de indicação</small></button>
+    <button type="button" data-demo="indicar"><b>Indicar cliente manualmente</b><small>Abre o formulário de indicação</small></button>
     <button type="button" data-demo="rank"><b>Subir no ranking</b><small>Mostra o aviso de subida</small></button>
     <button type="button" data-demo="vendas"><b>Ver um comprovante</b><small>Abre o recibo de um saque pago</small></button>
     <button type="button" data-demo="guia"><b>Guia do 1º acesso</b><small>Os 3 passos de como funciona</small></button>
@@ -1288,7 +1293,7 @@ body.offline:not(.sigback) .map{opacity:.18}
  /* ---------- tela da Nio ---------- */
  const QR_URL = HL ? HL.link : '__QRURL__', CODE = HL ? HL.codigo : 'HL-ARG-0001';
  const COM = HL ? HL.comissao : 55, PBON = HL && HL.planos_bonus ? HL.planos_bonus : [{ plano:'600 Mega', valor:55 }, { plano:'800 Mega', valor:70 }, { plano:'1 Giga', valor:85 }, { plano:'Ultra Mesh', valor:100 }], REAIS = v => 'R$ ' + (Number.isInteger(v) ? v : v.toFixed(2).replace('.', ','));
- $('#qr-code').textContent = CODE; $('#quem').textContent = `${(HL ? (HL.perfil.loja || HL.perfil.nome) : 'Loja do Erick')} indica`; $('#g3-p').textContent = `Cada casa que liga a Nio pelo seu QR vale o valor do plano em bônus: de ${REAIS(COM)} a ${REAIS(Math.max(...PBON.map(x => x.valor)))} por casa.`;
+ $('#qr-code').textContent = CODE; $('#quem').textContent = `${(HL ? (HL.perfil.loja || HL.perfil.nome) : 'Loja do Erick')} indica`; $('#g3-p').textContent = `Cada casa que liga a internet pelo seu QR vale o valor do plano em bônus: de ${REAIS(COM)} a ${REAIS(Math.max(...PBON.map(x => x.valor)))} por casa.`;
  const WA = HL ? HL.wa : '553420281071'; // WhatsApp de atendimento que recebe as indicações
  $('#qr-name').textContent = nome;
  const toast = (t) => { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(()=>el.classList.remove('on'), 2400); };
@@ -1438,7 +1443,7 @@ body.offline:not(.sigback) .map{opacity:.18}
  const pfull = $('#planfull'); let pi = 0, pfWake = null;
  const pfDraw = () => {
   const x = PLANS[pi];
-  $('#pf').innerHTML = `${x.ult ? '<span class="ult">Últimos dias</span>' : ''}<span class="nlw"><svg class="nlogo" viewBox="0 9.5 86 29" fill="none" aria-hidden="true"><path d="M46.3894 14.5458C46.3894 11.8163 44.1822 9.60352 41.4595 9.60352C38.7367 9.60352 36.5295 11.8163 36.5295 14.5458V33.399C36.5295 36.1286 38.7367 38.3414 41.4595 38.3414C44.1822 38.3414 46.3894 36.1286 46.3894 33.399V14.5458Z" fill="url(#nio-g)"/><path d="M52.1025 23.9792C52.1025 15.3844 58.3963 9.61719 68.7062 9.61719C79.0161 9.61719 85.1485 15.3293 85.1485 23.9792C85.1485 32.6292 79.0711 38.3413 68.7062 38.3413C58.3414 38.3413 52.1025 32.5741 52.1025 23.9792ZM68.7062 33.9879C75.1632 33.9879 78.8529 29.7998 78.8529 23.9792C78.8529 18.1586 75.1632 13.9706 68.7062 13.9706C62.2492 13.9706 58.3963 18.1052 58.3963 23.9792C58.3963 29.8532 62.3575 33.9879 68.7062 33.9879Z" fill="#14412A"/><path d="M41.4595 19.5048C44.1822 19.5048 46.3894 17.292 46.3894 14.5624C46.3894 11.8329 44.1822 9.62012 41.4595 9.62012C38.7367 9.62012 36.5295 11.8329 36.5295 14.5624C36.5295 17.292 38.7367 19.5048 41.4595 19.5048Z" fill="#14412A"/><path d="M17.8508 9.61719C12.1101 9.61719 8.5028 11.756 6.45526 14.2427V10.2698H0.0515137V37.742H6.45526V23.3266C6.45526 17.6145 10.2532 14.296 15.8977 14.296C21.0526 14.296 23.7117 17.0152 23.7117 22.4552V37.742H30.1154V21.205C30.1154 13.7519 25.8829 9.61719 17.8525 9.61719H17.8508Z" fill="#14412A"/></svg><span class="pa">Parceiro autorizado</span></span><span class="pn">${x.n}</span><span class="sp">${x.sp}</span><p class="pwho">${x.who}</p><div class="chips">${x.x.map(c => `<span${/chip/i.test(c) ? ' class="cel"' : ''}>${c}</span>`).join('')}</div>${preco(x)}<p class="fine">Preço fixo até janeiro de 2030. Sujeito a disponibilidade técnica.</p>`;
+  $('#pf').innerHTML = `${x.ult ? '<span class="ult">Últimos dias</span>' : ''}<span class="nlw fw"><b class="fwm">Internet fibra</b></span><span class="pn">${x.n}</span><span class="sp">${x.sp}</span><p class="pwho">${x.who}</p><div class="chips">${x.x.map(c => `<span${/chip/i.test(c) ? ' class="cel"' : ''}>${c}</span>`).join('')}</div>${preco(x)}<p class="fine">Preço fixo até janeiro de 2030. Sujeito a disponibilidade técnica.</p>`;
   [...$('#pf-dots').children].forEach((d,j) => d.classList.toggle('on', j === pi));
   $('#pf-prev').disabled = pi === 0; $('#pf-next').disabled = pi === PLANS.length - 1;
  };
@@ -1498,22 +1503,20 @@ body.offline:not(.sigback) .map{opacity:.18}
  addEventListener('keydown', e => { if (pfull.hidden) return; if (e.key === 'ArrowRight') pfGo(1); if (e.key === 'ArrowLeft') pfGo(-1); });
 
  // enviar o link do lojista (WhatsApp ou status)
- const shareText = `Quer internet Nio Fibra com preço fixo até 2030? Toque aqui e fale com a CallNet no WhatsApp: ${QR_URL}`;
+ const shareText = `Quer internet fibra com preço fixo até 2030? Toque aqui e fale com a CallNet no WhatsApp: ${QR_URL}`;
  const share = async () => {
-  try { if (navigator.share) { await navigator.share({ title:'Internet Nio', text:shareText }); return; } } catch(e){ if (e && e.name === 'AbortError') return; }
+  try { if (navigator.share) { await navigator.share({ title:'Internet fibra', text:shareText }); return; } } catch(e){ if (e && e.name === 'AbortError') return; }
   location.href = 'https://wa.me/?text=' + encodeURIComponent(shareText);
  };
  $('#share').addEventListener('click', share); $('#share2').addEventListener('click', share);
 
  // arte do balcão (PNG e PDF A6) desenhada na hora com o QR do lojista
- const LOGO_PATHS = [...document.querySelectorAll('.qin .nlogo path')].map(p => p.getAttribute('d'));
  const arte = () => {
   const W = 1240, H = 1748, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
   g.fillStyle = '#32E000'; g.fillRect(0,0,W,H);
-  g.fillStyle = '#14412A'; g.save(); g.translate(W/2 - 86*3.4/2, 120 - 9.5*3.4); g.scale(3.4,3.4); LOGO_PATHS.forEach(d => g.fill(new Path2D(d))); g.restore();
-  g.textAlign = 'center'; g.font = '800 30px "Plus Jakarta Sans", sans-serif'; try { g.letterSpacing = '5px'; } catch(e){} g.fillText('PARCEIRO AUTORIZADO', W/2, 262); try { g.letterSpacing = '0px'; } catch(e){}
+  g.fillStyle = '#14412A'; g.textAlign = 'center'; g.font = '800 120px "Plus Jakarta Sans", sans-serif'; g.fillText('INTERNET', W/2, 200);
   g.textAlign = 'center'; g.fillStyle = '#14412A';
-  g.font = '800 92px "Plus Jakarta Sans", sans-serif'; g.fillText('Internet fibra', W/2, 370); g.fillText('com preço fixo', W/2, 470);
+  g.font = '800 120px "Plus Jakarta Sans", sans-serif'; g.fillText('FIBRA', W/2, 330); g.font = '800 72px "Plus Jakarta Sans", sans-serif'; g.fillText('com preço fixo', W/2, 440);
   g.font = '700 56px "Plus Jakarta Sans", sans-serif'; g.fillText('até janeiro de 2030', W/2, 545);
   const q = 760, x0 = (W-q)/2, y0 = 620; g.fillStyle = '#fff'; g.beginPath(); g.roundRect(x0-40, y0-40, q+80, q+80, 40); g.fill();
   const cells = [...document.querySelectorAll('.qbox .qrsvg g rect')], n = $('.qbox .qrsvg').viewBox.baseVal.width, k = q / n;
@@ -1683,7 +1686,7 @@ body.offline:not(.sigback) .map{opacity:.18}
   $('#demo').addEventListener('click', e => {
    const b = e.target.closest('[data-demo]'); if (!b) return; buzz(10);
    const o = b.dataset.demo;
-   if (o === 'wa') { $('#dw-msg').textContent = `Olá! Quero saber da internet Nio Fibra. Código do parceiro: ${CODE}`; dw.hidden = false; requestAnimationFrame(() => dw.classList.add('on')); }
+   if (o === 'wa') { $('#dw-msg').textContent = `Olá! Quero saber da internet fibra. Código do parceiro: ${CODE}`; dw.hidden = false; requestAnimationFrame(() => dw.classList.add('on')); }
    if (o === 'inst') {
     const k = INDS.findIndex(x => ['Agendado', 'Em negociação', 'Em contato', 'Nova'].includes(x.s));
     if (k < 0) return toast('Todas as indicações de exemplo já foram instaladas');

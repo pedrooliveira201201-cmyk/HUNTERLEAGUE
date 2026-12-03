@@ -32,11 +32,11 @@ $generico = qr_generico($codigo);
    Quem ler fala com a CallNet (a mensagem já leva o código). Se quem leu é um parceiro aprovado que ainda
    não ativou o QR (no iPhone, a câmera abre esta página), aparece o botão para ativar na conta dele. */
 if (!$p && $generico) {
-  $msg = str_replace('{codigo}', $codigo, conf('mensagem_wa', 'Olá! Quero saber da internet Nio Fibra. Código do parceiro: {codigo}'));
+  $msg = str_replace('{codigo}', $codigo, str_ireplace(['internet Nio Fibra', 'Nio Fibra', 'fibra Nio'], ['internet fibra', 'internet fibra', 'internet fibra'], (string)conf('mensagem_wa', 'Olá! Quero saber da internet fibra. Código do parceiro: {codigo}')));
   $link = 'https://wa.me/' . $wa . '?text=' . rawurlencode($msg);
   $eu = parceiro_sessao();
   $podeAtivar = $eu && $eu['status'] === 'ativo' && !$eu['codigo'];
-  ?><!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Internet fibra Nio · CallNet</title>
+  ?><!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Internet fibra · CallNet</title>
   <style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#F0F5EB;color:#14412A;font:17px/1.45 system-ui,sans-serif;text-align:center}main{padding:24px;max-width:360px}.wa,.at{display:block;width:100%;margin-top:18px;padding:16px;border:0;border-radius:14px;background:#32E000;color:#14412A;font:800 17px system-ui,sans-serif;text-decoration:none;cursor:pointer}.at{background:#14412A;color:#fff}.dono{margin-top:34px;padding-top:18px;border-top:1px solid #C9D8BF;font-size:15px}.dono a{color:#14412A;font-weight:800}.cod{display:inline-block;margin-top:6px;padding:4px 10px;border-radius:8px;background:#fff;font-weight:800;letter-spacing:.04em}#m{min-height:1.4em;margin-top:12px;font-weight:700}</style>
   <main>
   <?php if ($podeAtivar): ?>
@@ -48,7 +48,7 @@ if (!$p && $generico) {
     return fetch('/api/qr-ativar.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({codigo:<?= json_encode($codigo) ?>},g))})}).then(function(r){return r.json()}).then(function(j){
      if(j.ok){m.textContent=j.msg;setTimeout(function(){location.href='/app'},1200);return}b.disabled=false;b.textContent='Ativar este QR na minha conta';m.textContent=j.erro||'Não deu para ativar.'}).catch(function(){b.disabled=false;b.textContent='Ativar este QR na minha conta';m.textContent='Sem conexão. Tente de novo.'})}</script>
   <?php else: ?>
-   <h1 style="font-size:24px">Internet fibra Nio</h1><p>Fale com a CallNet no WhatsApp e veja a oferta para o seu endereço.</p><a class="wa" data-wa href="<?= h($link) ?>">Falar com a CallNet</a><?= wa_js($wa, $msg) ?>
+   <h1 style="font-size:24px">Internet fibra</h1><p>Fale com a CallNet no WhatsApp e veja a oferta para o seu endereço.</p><a class="wa" data-wa href="<?= h($link) ?>">Falar com a CallNet</a><?= wa_js($wa, $msg) ?>
    <p class="dono">Quer ser parceiro? <a href="/cadastro">Crie sua conta</a>.</p>
   <?php endif; ?>
   </main></html><?php
@@ -58,11 +58,11 @@ if (!$p && $generico) {
 /* o QR só leva ao parceiro quando a conta está ativa */
 $liberado = $p && $p['status'] === 'ativo';
 if (!$liberado) {
-  $link = 'https://wa.me/' . $wa . '?text=' . rawurlencode('Olá! Quero saber da internet Nio Fibra.');
+  $link = 'https://wa.me/' . $wa . '?text=' . rawurlencode('Olá! Quero saber da internet fibra.');
   http_response_code(404);
   ?><!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Internet fibra · CallNet</title>
   <style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#F0F5EB;color:#14412A;font:17px/1.45 system-ui,sans-serif;text-align:center}main{padding:24px;max-width:360px}a{display:block;margin-top:18px;padding:16px;border-radius:14px;background:#32E000;color:#14412A;font-weight:800;text-decoration:none}</style>
-  <main><h1 style="font-size:24px">Este código não está ativo</h1><p>Mas você ainda pode falar com a CallNet pelo WhatsApp.</p><a data-wa href="<?= h($link) ?>">Falar com a CallNet</a></main><?= wa_js($wa, 'Olá! Quero saber da internet Nio Fibra.') ?></html><?php
+  <main><h1 style="font-size:24px">Este código não está ativo</h1><p>Mas você ainda pode falar com a CallNet pelo WhatsApp.</p><a data-wa href="<?= h($link) ?>">Falar com a CallNet</a></main><?= wa_js($wa, 'Olá! Quero saber da internet fibra.') ?></html><?php
   exit;
 }
 
@@ -70,7 +70,7 @@ $ua = mb_substr((string)($_SERVER['HTTP_USER_AGENT'] ?? ''), 0, 200);
 $bot = (bool)preg_match('/bot|crawl|spider|preview|facebookexternalhit|whatsapp/i', $ua);
 if (!$bot) q('INSERT INTO leituras (parceiro_id, em, ip_hash, agente) VALUES (?,?,?,?)', [$p['id'], agora(), ip_hash(), $ua]);
 
-$msg = str_replace('{codigo}', $p['codigo'], conf('mensagem_wa', 'Olá! Quero saber da internet Nio Fibra. Código do parceiro: {codigo}'));
+$msg = str_replace('{codigo}', $p['codigo'], str_ireplace(['internet Nio Fibra', 'Nio Fibra', 'fibra Nio'], ['internet fibra', 'internet fibra', 'internet fibra'], (string)conf('mensagem_wa', 'Olá! Quero saber da internet fibra. Código do parceiro: {codigo}')));
 $link = 'https://wa.me/' . $wa . '?text=' . rawurlencode($msg);
 $pixel = preg_replace('/\D/', '', (string)conf('pixel_meta', ''));
 
@@ -79,7 +79,7 @@ $pixel = preg_replace('/\D/', '', (string)conf('pixel_meta', ''));
 ?><!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <title>Abrindo o WhatsApp…</title>
 <style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#32E000;color:#14412A;font:17px/1.45 system-ui,sans-serif;text-align:center}main{padding:24px;max-width:360px}h1{font-size:22px;margin:0 0 6px}a{display:block;margin-top:20px;padding:18px;border-radius:16px;background:#14412A;color:#fff;font-weight:800;font-size:19px;text-decoration:none}small{display:block;margin-top:14px;opacity:.8}</style>
-<main><h1>Abrindo o WhatsApp da CallNet…</h1><p>Se não abrir sozinho, toque no botão.</p><a id="go" data-wa href="<?= h($link) ?>">Abrir o WhatsApp</a><small>Internet fibra Nio · parceiro credenciado</small></main>
+<main><h1>Abrindo o WhatsApp da CallNet…</h1><p>Se não abrir sozinho, toque no botão.</p><a id="go" data-wa href="<?= h($link) ?>">Abrir o WhatsApp</a><small>Internet fibra · CallNet</small></main>
 <?= wa_js($wa, $msg) ?>
 <script>
 (function(){

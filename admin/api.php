@@ -319,8 +319,8 @@ case 'etapa': {
       $txt = match ($st) {
         'Em contato' => "Oi, {$pn}! Boa notícia: a CallNet já está falando com {$cn}, que você indicou. Sua indicação está andando! 🚀",
         'Em negociação' => "Oi, {$pn}! Parabéns: {$cn}, que você indicou, já está em negociação com a CallNet. Falta pouco! 💪",
-        'Agendado' => "Parabéns, {$pn}! 👏 A instalação da Nio Fibra de {$cn}, que você indicou, foi agendada.",
-        'Instalado' => "Parabéns, {$pn}! 🎉 A Nio Fibra de {$cn}, que você indicou, foi instalada." . ($v > 0 ? ' Seu bônus de R$ ' . number_format($v, 2, ',', '.') . ' é liberado depois que a 1ª fatura for paga.' : ''),
+        'Agendado' => "Parabéns, {$pn}! 👏 A instalação da internet fibra de {$cn}, que você indicou, foi agendada.",
+        'Instalado' => "Parabéns, {$pn}! 🎉 A internet fibra de {$cn}, que você indicou, foi instalada." . ($v > 0 ? ' Seu bônus de R$ ' . number_format($v, 2, ',', '.') . ' é liberado depois que a 1ª fatura for paga.' : ''),
       };
       $avisar = ['tel' => $par['whatsapp'], 'nome' => $pn, 'txt' => $txt . "\n\nAcompanhe o status no seu app: {$link}\n\nObrigado por indicar! Continue indicando 💚"];
     }

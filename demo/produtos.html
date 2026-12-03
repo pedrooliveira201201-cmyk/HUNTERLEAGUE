@@ -915,7 +915,7 @@ body.offline:not(.sigback) .map{opacity:.18}
    <svg class="g-draw" viewBox="0 0 200 170" aria-hidden="true"><path d="M40 92l50-42 50 42"/><path d="M52 82v66h76V82"/><rect x="64" y="98" width="24" height="20" rx="2" class="fill"/><path d="M104 148v-30h14v30"/><path d="M10 148h180"/><g class="coin"><circle cx="160" cy="54" r="24" class="lite"/><path d="M152 46h12a5 5 0 0 1 0 10h-8a5 5 0 0 0 0 10h12M160 40v6M160 66v6"/></g></svg>
    <span class="gnum">3</span>
    <h2>Instalou, você ganha</h2>
-   <p id="g3-p">Cada casa que liga a Nio pelo seu QR vale o valor do plano em bônus pra você.</p>
+   <p id="g3-p">Cada casa que liga a internet pelo seu QR vale o valor do plano em bônus pra você.</p>
   </div>
  </div>
  <div class="gfoot">
@@ -1270,7 +1270,7 @@ body.offline:not(.sigback) .map{opacity:.18}
  /* ---------- tela da Nio ---------- */
  const QR_URL = HL ? HL.link : 'https://www.hunterleague.com.br/i/HL-ARG-0001', CODE = HL ? HL.codigo : 'HL-ARG-0001';
  const COM = HL ? HL.comissao : 55, PBON = HL && HL.planos_bonus ? HL.planos_bonus : [{ plano:'600 Mega', valor:55 }, { plano:'800 Mega', valor:70 }, { plano:'1 Giga', valor:85 }, { plano:'Ultra Mesh', valor:100 }], REAIS = v => 'R$ ' + (Number.isInteger(v) ? v : v.toFixed(2).replace('.', ','));
- $('#qr-code').textContent = CODE; $('#quem').textContent = `${(HL ? (HL.perfil.loja || HL.perfil.nome) : 'Loja do Erick')} indica`; $('#g3-p').textContent = `Cada casa que liga a Nio pelo seu QR vale o valor do plano em bônus: de ${REAIS(COM)} a ${REAIS(Math.max(...PBON.map(x => x.valor)))} por casa.`;
+ $('#qr-code').textContent = CODE; $('#quem').textContent = `${(HL ? (HL.perfil.loja || HL.perfil.nome) : 'Loja do Erick')} indica`; $('#g3-p').textContent = `Cada casa que liga a internet pelo seu QR vale o valor do plano em bônus: de ${REAIS(COM)} a ${REAIS(Math.max(...PBON.map(x => x.valor)))} por casa.`;
  const WA = HL ? HL.wa : '553420281071'; // WhatsApp de atendimento que recebe as indicações
  $('#qr-name').textContent = nome;
  const toast = (t) => { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(()=>el.classList.remove('on'), 2400); };
@@ -1476,9 +1476,9 @@ body.offline:not(.sigback) .map{opacity:.18}
  addEventListener('keydown', e => { if (pfull.hidden) return; if (e.key === 'ArrowRight') pfGo(1); if (e.key === 'ArrowLeft') pfGo(-1); });
 
  // enviar o link do lojista (WhatsApp ou status)
- const shareText = `Quer internet Nio Fibra com preço fixo até 2030? Toque aqui e fale com a CallNet no WhatsApp: ${QR_URL}`;
+ const shareText = `Quer internet fibra com preço fixo até 2030? Toque aqui e fale com a CallNet no WhatsApp: ${QR_URL}`;
  const share = async () => {
-  try { if (navigator.share) { await navigator.share({ title:'Internet Nio', text:shareText }); return; } } catch(e){ if (e && e.name === 'AbortError') return; }
+  try { if (navigator.share) { await navigator.share({ title:'Internet fibra', text:shareText }); return; } } catch(e){ if (e && e.name === 'AbortError') return; }
   location.href = 'https://wa.me/?text=' + encodeURIComponent(shareText);
  };
  $('#share').addEventListener('click', share); $('#share2').addEventListener('click', share);
