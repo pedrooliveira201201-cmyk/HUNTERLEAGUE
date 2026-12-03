@@ -17,7 +17,7 @@ $master = $a['papel'] === 'master';
 hl_migrar_etapas();
 $ABERTAS = ETAPAS_ABERTAS;
 /* Perfis: master faz tudo. Atendimento só mexe em indicações (registra, muda etapa, edita dados básicos). */
-const ACOES_ATENDIMENTO = ['resumo', 'indicacoes', 'frios', 'frios_res', 'parceiros', 'indicar', 'lancar_lista', 'etapa', 'config', 'minha_senha', 'minha_foto', 'minha_msg', 'sair'];
+const ACOES_ATENDIMENTO = ['resumo', 'indicacoes', 'frios', 'frios_res', 'frios_obs', 'parceiros', 'indicar', 'lancar_lista', 'etapa', 'config', 'minha_senha', 'minha_foto', 'minha_msg', 'sair'];
 if (!$master && !in_array($acao, ACOES_ATENDIMENTO, true)) json_out(['erro' => 'Seu acesso é de atendimento: só indicações. Peça ao master.'], 403);
 
 /* ---------- painel do dia (tela Hoje) ---------- */
@@ -167,7 +167,7 @@ case 'config': {
 case 'frios': {
   require_once __DIR__ . '/../api/_frios.php'; frios_migrar();
   $l = all('SELECT * FROM leads_frios ORDER BY CASE WHEN resultado IS NULL THEN 0 WHEN resultado IN (\'nao_atendeu\', \'retornar\') THEN 1 WHEN resultado = \'em_contato\' THEN 2 WHEN resultado = \'interessado\' THEN 3 ELSE 4 END, COALESCE(ultimo_em, criado_em), id');
-  json_out(['itens' => array_map(fn($r) => ['id' => (int)$r['id'], 'nome' => $r['nome'], 'tel' => tel_br($r['tel']), 'tel_d' => $r['tel'], 'extra' => (string)$r['extra'],
+  json_out(['itens' => array_map(fn($r) => ['id' => (int)$r['id'], 'nome' => $r['nome'], 'tel' => tel_br($r['tel']), 'tel_d' => $r['tel'], 'extra' => (string)$r['extra'], 'obs' => (string)($r['obs'] ?? ''),
     'lote' => (string)$r['lote'], 'res' => $r['resultado'], 'res_txt' => FRIOS_RES[$r['resultado']] ?? '', 'tent' => (int)$r['tentativas'],
     'ultimo' => $r['ultimo_em'] ? date('d/m H:i', strtotime($r['ultimo_em'])) : '', 'por' => (string)$r['ultimo_por']], $l),
     'lotes' => array_map(fn($r) => ['lote' => $r['lote'], 'n' => (int)$r['n']], all('SELECT lote, COUNT(*) AS n FROM leads_frios GROUP BY lote ORDER BY MAX(id) DESC')),
@@ -227,6 +227,14 @@ case 'frios_res': {
   if ($res === '') q('UPDATE leads_frios SET resultado = NULL WHERE id = ?', [$id]);
   else q('UPDATE leads_frios SET resultado = ?, tentativas = tentativas + 1, ultimo_em = ?, ultimo_por = ? WHERE id = ?', [$res, agora(), $a['usuario'], $id]);
   json_out(['ok' => true, 'msg' => $res ? 'Marcado: ' . FRIOS_RES[$res] . '.' : 'Voltou para a lista.']);
+}
+case 'frios_obs': {
+  if (!$post) json_out(['erro' => 'Use POST.'], 405);
+  require_once __DIR__ . '/../api/_frios.php'; frios_migrar();
+  $id = (int)($e['id'] ?? 0); $obs = trim(mb_substr((string)($e['obs'] ?? ''), 0, 2000));
+  if (!one('SELECT id FROM leads_frios WHERE id = ?', [$id])) json_out(['erro' => 'Contato não encontrado.'], 404);
+  q('UPDATE leads_frios SET obs = ? WHERE id = ?', [$obs !== '' ? $obs : null, $id]);
+  json_out(['ok' => true, 'msg' => $obs !== '' ? 'Observação salva.' : 'Observação apagada.']);
 }
 case 'frios_excluir': {
   if (!$master) json_out(['erro' => 'Só o master apaga listas.'], 403);

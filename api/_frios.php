@@ -9,17 +9,22 @@ const FRIOS_RES = ['em_contato' => 'Em contato', 'nao_atendeu' => 'Não atendeu'
 
 function frios_migrar(): void {
   static $ok = false; if ($ok) return; $ok = true;
-  if (conf('frios_v', '') === '1') return;
+  $v = conf('frios_v', '');
+  if ($v === '2') return;
+  if ($v === '1') { /* v2: campo de observação em cada lead */
+    try { db()->exec('ALTER TABLE leads_frios ADD COLUMN obs TEXT NULL'); } catch (Throwable $e) {}
+    conf_set('frios_v', '2'); return;
+  }
   $sq = db()->getAttribute(PDO::ATTR_DRIVER_NAME) === 'sqlite';
   $id = $sq ? 'INTEGER PRIMARY KEY AUTOINCREMENT' : 'INT UNSIGNED AUTO_INCREMENT PRIMARY KEY';
   $eng = $sq ? '' : ' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci';
   db()->exec("CREATE TABLE IF NOT EXISTS leads_frios (
     id $id, nome VARCHAR(160) NOT NULL, tel VARCHAR(11) NOT NULL, extra VARCHAR(400) NULL, lote VARCHAR(120) NULL,
-    resultado VARCHAR(20) NULL, tentativas INT NOT NULL DEFAULT 0, ultimo_em DATETIME NULL, ultimo_por VARCHAR(60) NULL,
+    resultado VARCHAR(20) NULL, obs TEXT NULL, tentativas INT NOT NULL DEFAULT 0, ultimo_em DATETIME NULL, ultimo_por VARCHAR(60) NULL,
     criado_em DATETIME NOT NULL, criado_por VARCHAR(60) NOT NULL
   )$eng");
   try { db()->exec('CREATE UNIQUE INDEX idx_frio_tel ON leads_frios (tel)'); } catch (Throwable $e) {}
-  q("INSERT INTO config (chave, valor) VALUES ('frios_v', '1')");
+  conf_set('frios_v', '2');
 }
 
 /* acha as colunas de nome, telefone e as que viram informação extra */
@@ -74,6 +79,6 @@ function frios_para_funil(array $f, string $res, string $quem): array {
   q('INSERT INTO indicacoes (parceiro_id, cliente_nome, cliente_tel, status, origem, criado_em, criado_por, atualizado_em) VALUES (?,?,?,?,?,?,?,?)',
     [$pid, mb_substr((string)$f['nome'], 0, 120), (string)$f['tel'], FRIOS_PARA_FUNIL[$res], 'frio', agora(), $quem, agora()]);
   q('DELETE FROM leads_frios WHERE id = ?', [$f['id']]);
-  auditar('admin:' . $quem, 'lead frio foi para o funil', FRIOS_CASA, primeiro_nome((string)$f['nome']) . ' · ' . FRIOS_PARA_FUNIL[$res]);
+  auditar('admin:' . $quem, 'lead frio foi para o funil', FRIOS_CASA, primeiro_nome((string)$f['nome']) . ' · ' . FRIOS_PARA_FUNIL[$res] . (trim((string)($f['obs'] ?? '')) !== '' ? ' · obs: ' . mb_substr(trim((string)$f['obs']), 0, 400) : ''));
   return ['ok' => true, 'funil' => true, 'msg' => primeiro_nome((string)$f['nome']) . ' foi para o funil, na coluna ' . FRIOS_PARA_FUNIL[$res] . '.'];
 }
