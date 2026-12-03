@@ -643,7 +643,7 @@ TELAS.hoje = async () => {
 };
 
 /* ---------- tela: indicações ---------- */
-let indAba = 'funil', indBusca = '', indCol = '', frFiltro = 'ligar';
+let indAba = 'funil', indBusca = '', indCol = '', frFiltro = 'ligar', indCid = '';
 const PROX = { 'Nova':'Em contato', 'Em contato':'Em negociação', 'Em negociação':'Agendado' };
 const ANT = { 'Em contato':'Nova', 'Em negociação':'Em contato', 'Agendado':'Em negociação' };
 /* colunas do funil: o parceiro vê a mesma etapa no app dele, com palavras simples */
@@ -668,12 +668,17 @@ TELAS.indicacoes = async () => {
 const colDe = i => i.status === 'Instalado' ? (i.fatura ? 'fat' : 'inst') : i.status;
 const indDraw = () => {
  const q = indBusca.trim().toLowerCase(), qd = q.replace(/\D/g, '');
- const bate = i => !q || i.nome.toLowerCase().includes(q) || i.parceiro.codigo.toLowerCase().includes(q) || (i.parceiro.nome || '').toLowerCase().includes(q) || (qd.length >= 3 && (i.tel_d || '').includes(qd));
- const todas = cache.inds.filter(bate);
+ const bate = i => !q || i.nome.toLowerCase().includes(q) || i.parceiro.codigo.toLowerCase().includes(q) || (i.parceiro.nome || '').toLowerCase().includes(q) || (i.parceiro.cidade || '').toLowerCase().includes(q) || (qd.length >= 3 && (i.tel_d || '').includes(qd));
+ /* filtro por cidade do parceiro (aparece quando há indicações de mais de uma cidade) */
+ const cids = [...new Set(cache.inds.map(i => i.parceiro.cidade).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt'));
+ if (indCid && !cids.includes(indCid)) indCid = '';
+ const todas = cache.inds.filter(i => bate(i) && (!indCid || i.parceiro.cidade === indCid));
  const fim = todas.filter(i => i.status === 'Não instalado' || i.status === 'Cancelado');
  const funil = todas.filter(i => !fim.includes(i));
  const frios = (cache.frios || []).filter(f => !q || f.nome.toLowerCase().includes(q) || (f.extra || '').toLowerCase().includes(q) || (qd.length >= 3 && f.tel_d.includes(qd)));
- $('#ind-tabs').innerHTML = [['funil', 'Funil', funil.length], ['fim', 'Não deu / cancelados', fim.length], ['frios', 'Leads frios', frios.filter(f => !f.res || f.res === 'nao_atendeu' || f.res === 'retornar').length]].map(([k, t, n]) => `<button type="button" role="tab" data-aba="${k}" aria-selected="${indAba === k}">${t}<i>${n}</i></button>`).join('');
+ $('#ind-tabs').innerHTML = [['funil', 'Funil', funil.length], ['fim', 'Não deu / cancelados', fim.length], ['frios', 'Leads frios', frios.filter(f => !f.res || f.res === 'nao_atendeu' || f.res === 'retornar').length]].map(([k, t, n]) => `<button type="button" role="tab" data-aba="${k}" aria-selected="${indAba === k}">${t}<i>${n}</i></button>`).join('')
+  + (cids.length > 1 && indAba !== 'frios' ? `<select id="ind-cid" aria-label="Filtrar por cidade do parceiro" style="margin-left:auto;min-height:40px;background:var(--p1);color:var(--ink);border:1px solid var(--ln2);padding:0 10px"><option value="">Todas as cidades (${cids.length})</option>${cids.map(c => `<option${c === indCid ? ' selected' : ''}>${h(c)}</option>`).join('')}</select>` : '');
+ const sc = $('#ind-cid'); if (sc) sc.onchange = () => { indCid = sc.value; indDraw(); };
  if (indAba === 'frios') return friosDraw(frios, q);
  if (indAba === 'fim') {
   $('#ind-lista').innerHTML = fim.length ? `<div class="cards">${fim.map(cardInd).join('')}</div>` : `<div class="vazio ch"><b>${q ? 'Nada encontrado' : 'Nenhuma aqui'}</b>${q ? 'Tente outro nome, telefone ou código.' : 'Clientes que não fecharam aparecem aqui.'}</div>`;
@@ -752,7 +757,7 @@ const cardInd = i => {
  return `<article class="ci ch" id="ind-${i.id}">
   <div class="l1"><span class="nm">${h(i.nome)}</span>${aberta ? `<span class="idade${velha ? ' velha' : ''}">${idade}</span>` : `<span class="pill ${pclass(i.status)}">${h(i.status)}</span>`}</div>
   ${i.tel || i.cpf ? `<div class="meta">${i.tel ? `<a class="tel" href="https://wa.me/55${h(i.tel_d)}" target="_blank" rel="noopener">${I.wa}${h(i.tel)}</a><a class="tel fone" href="${telUrl(i.tel_d)}" title="Ligar pelo GoTo" aria-label="Ligar para ${h(i.nome)}">${I.fone}Ligar</a>` : ''}${i.cpf ? `${i.tel ? ' · ' : ''}CPF ${h(i.cpf)}` : ''}</div>` : ''}
-  <div class="meta"><span class="chip"><span class="cod">${h(i.parceiro.codigo)}</span>${h(i.parceiro.nome)}</span>${i.avisar ? `<button class="avisa" type="button" data-avisa="${i.id}" title="Abre o WhatsApp de ${h(i.avisar.nome)} com os parabéns e o link do app">${I.wa}Avisar parceiro</button>` : ''}${i.origem === 'app' ? '<span class="chip app">pelo app</span>' : i.origem === 'lista' ? '<span class="chip app">lista do parceiro</span>' : i.origem === 'frio' ? '<span class="chip app">lead frio</span>' : ''}${i.plano ? `<span class="chip pl">${h(i.plano)}</span>` : ''}</div>
+  <div class="meta"><span class="chip"><span class="cod">${h(i.parceiro.codigo)}</span>${h(i.parceiro.nome)}${i.parceiro.cidade && i.parceiro.codigo !== 'HL-CALLNET' ? ` · ${h(i.parceiro.cidade)}` : ''}</span>${i.avisar ? `<button class="avisa" type="button" data-avisa="${i.id}" title="Abre o WhatsApp de ${h(i.avisar.nome)} com os parabéns e o link do app">${I.wa}Avisar parceiro</button>` : ''}${i.origem === 'app' ? '<span class="chip app">pelo app</span>' : i.origem === 'lista' ? '<span class="chip app">lista do parceiro</span>' : i.origem === 'frio' ? '<span class="chip app">lead frio</span>' : ''}${i.plano ? `<span class="chip pl">${h(i.plano)}</span>` : ''}</div>
   ${i.email || i.cep ? `<div class="meta">${i.email ? h(i.email) : ''}${i.cep ? ` · CEP ${h(i.cep)}, nº ${h(i.num)}` : ''}</div>` : ''}
   ${i.status === 'Instalado' ? `<div class="meta" style="color:var(--ok)">Instalado em ${h(i.inst)}${i.bonus != null ? ` · bônus ${reais(i.bonus)}` : ''} · ${i.saque === 'pago' ? 'bônus pago' : i.saque === 'pedido' ? 'saque pedido' : i.fatura ? `liberado em ${h(i.fatura)}` : 'aguardando 1ª fatura'}</div>` : i.motivo ? `<div class="meta" style="color:var(--bad)">${h(i.motivo)}</div>` : ''}
   <div class="acoes">${acoes}<button class="ico" type="button" data-ed="${i.id}" aria-label="Editar" title="Editar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="5" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="19" cy="12" r="1.8" fill="currentColor"/></svg></button></div></article>`;
@@ -1106,7 +1111,7 @@ TELAS.pagar = async () => {
    <div class="tr ch" style="--a:#FFC857"><small>Esperando 1ª fatura</small><b class="bs">${reais(r.tot.faturas)}</b><span>${r.faturas.length} ${r.faturas.length === 1 ? 'cliente instalado' : 'clientes instalados'}</span></div>
    <div class="tr ch" style="--a:#19F7FF"><small>Liberado, sem pedido</small><b class="bs">${reais(r.tot.liberados)}</b><span>o parceiro já pode sacar</span></div>
   </div>
-  <p class="escada">Bônus por instalação = valor do plano: ${PLANOS.map(p => `${p} ${reaisC((r.regra.planos || {})[p] || 0)}`).join(' · ')}</p>
+  <p class="escada">Bônus por instalação = valor do plano. Cidade promocional: ${PLANOS.map(p => `${p} ${reaisC((r.regra.planos || {})[p] || 0)}`).join(' · ')}. Preço cheio: ${PLANOS.map(p => `${p} ${reaisC((r.regra.planos_cheia || {})[p] || 0)}`).join(' · ')}</p>
   <div class="tabs" id="bon-tabs">${ab.map(([k, t, n]) => `<button type="button" data-bab="${k}" aria-selected="${bonAba === k}">${t}<i>${n}</i></button>`).join('')}</div>
   <div id="bon-c"></div>`;
  bonDraw();
@@ -1206,8 +1211,11 @@ TELAS.mais = async () => {
  if (maisAba === 'config') {
   const dis = r.master ? '' : ' disabled';
   box.innerHTML = `<form class="form ch" id="f-cfg">
-   <p class="sub" style="margin:0 0 4px">Bônus por instalação: o valor do plano vendido (100% da mensalidade), liberado após a 1ª fatura paga.</p>
+   <p class="sub" style="margin:0 0 4px">Bônus por instalação: o valor do plano vendido (100% da mensalidade), liberado após a 1ª fatura paga. A tabela segue a cidade do parceiro.</p>
+   <p class="sub" style="margin:6px 0 2px"><b>Cidades promocionais</b></p>
    <div class="g3">${PLANOS.map((p, k) => `<label class="f">${h(p)} (R$)<input name="bonus_pl_${k}" inputmode="decimal" value="${h(String(c.bonus_planos || '55|70|85|100').split('|')[k] || '')}"${dis}></label>`).join('')}</div>
+   <p class="sub" style="margin:10px 0 2px"><b>Cidades de preço cheio</b></p>
+   <div class="g3">${PLANOS.map((p, k) => `<label class="f">${h(p)} (R$)<input name="bonus_plc_${k}" inputmode="decimal" value="${h(String(c.bonus_planos_cheia || '110|140|170|200').split('|')[k] || '')}"${dis}></label>`).join('')}</div>
    <label class="f">Prazo para pagar o saque (aparece no app)<input name="prazo_saque" value="${h(c.prazo_saque)}"${dis}></label>
    <label class="f">WhatsApp que recebe as indicações<input name="whatsapp" value="${h(c.whatsapp)}"${dis}><small>55 + DDD + número</small></label>
    <label class="f">Mensagem que o cliente manda<input name="mensagem_wa" value="${h(c.mensagem_wa)}"${dis}><small>Precisa ter {codigo}</small></label>
