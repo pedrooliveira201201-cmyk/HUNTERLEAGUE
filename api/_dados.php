@@ -16,24 +16,28 @@ function nivel_de(int $inst): array {
    Cada instalação vale o valor do plano vendido, liberado quando o cliente paga a 1ª fatura.
    Os valores ficam na Central (config 'bonus_planos', na ordem de PLANOS) e podem ser mudados lá. */
 const BONUS_PLANOS_PADRAO = [55, 70, 85, 100];
-function bonus_planos(): array {
-  $v = array_map(fn($x) => (float)str_replace(',', '.', trim($x)), explode('|', (string)conf('bonus_planos', implode('|', BONUS_PLANOS_PADRAO))));
+/* cidade de preço cheio (fora da oferta promocional): o bônus também é 100% do plano, pela tabela cheia */
+const BONUS_CHEIA_PADRAO = [110, 140, 170, 200];
+function bonus_planos(bool $cheia = false): array {
+  $pad = $cheia ? BONUS_CHEIA_PADRAO : BONUS_PLANOS_PADRAO;
+  $v = array_map(fn($x) => (float)str_replace(',', '.', trim($x)), explode('|', (string)conf($cheia ? 'bonus_planos_cheia' : 'bonus_planos', implode('|', $pad))));
   $out = [];
-  foreach (PLANOS as $k => $p) $out[$p] = ($v[$k] ?? 0) > 0 ? $v[$k] : (float)BONUS_PLANOS_PADRAO[$k];
+  foreach (PLANOS as $k => $p) $out[$p] = ($v[$k] ?? 0) > 0 ? $v[$k] : (float)$pad[$k];
   return $out;
 }
 /* virada da promoção em 07/12/2026 00h00: o 600 Mega sai da oferta e o Ultra Mesh passa de R$ 100 para R$ 130.
-   O bônus segue o preço do dia da venda: Ultra Mesh vendido a partir de 07/12 vale R$ 130; o 600 Mega vendido até 06/12 continua valendo o bônus dele. */
+   O bônus segue o preço do dia da venda: Ultra Mesh vendido a partir de 07/12 vale R$ 130; o 600 Mega vendido até 06/12 continua valendo o bônus dele.
+   Na tabela cheia a virada não muda nada. */
 const VIRADA_PROMO = '2026-12-07 00:00:00';
-function bonus_plano(?string $plano, ?string $vendido = null): float {
+function bonus_plano(?string $plano, ?string $vendido = null, bool $cheia = false): float {
   if ($plano === null) return 0.0;
-  if ($plano === 'Ultra Mesh' && $vendido !== null && $vendido >= VIRADA_PROMO) return 130.0;
-  return bonus_planos()[$plano] ?? 0.0;
+  if (!$cheia && $plano === 'Ultra Mesh' && $vendido !== null && $vendido >= VIRADA_PROMO) return 130.0;
+  return bonus_planos($cheia)[$plano] ?? 0.0;
 }
-/* tabela "quanto vale cada casa" que o parceiro vê hoje */
-function bonus_tabela_atual(): array {
-  $t = bonus_planos();
-  if (agora() >= VIRADA_PROMO) { unset($t['600 Mega']); $t['Ultra Mesh'] = 130.0; }
+/* tabela "quanto vale cada casa" que o parceiro vê hoje (pela cidade dele) */
+function bonus_tabela_atual(bool $cheia = false): array {
+  $t = bonus_planos($cheia);
+  if (!$cheia && agora() >= VIRADA_PROMO) { unset($t['600 Mega']); $t['Ultra Mesh'] = 130.0; }
   return $t;
 }
 /* grava o bônus de uma instalação pelo plano (as que já foram para saque não mudam) */
@@ -41,8 +45,9 @@ function definir_bonus(int $id): void {
   $r = one('SELECT status, plano, saque_id, vendido_em, criado_em FROM indicacoes WHERE id = ?', [$id]);
   if (!$r || $r['saque_id']) return;
   ranking_cache_limpa();
-  if ((one('SELECT p.status FROM indicacoes i JOIN parceiros p ON p.id = i.parceiro_id WHERE i.id = ?', [$id])['status'] ?? '') === 'interno') { q('UPDATE indicacoes SET comissao = NULL WHERE id = ?', [$id]); return; }   /* venda da própria CallNet (lead frio): sem bônus */
-  q('UPDATE indicacoes SET comissao = ? WHERE id = ?', [$r['status'] === 'Instalado' ? bonus_plano($r['plano'], $r['vendido_em'] ?: $r['criado_em']) : null, $id]);
+  $par = one('SELECT p.status, p.cidade FROM indicacoes i JOIN parceiros p ON p.id = i.parceiro_id WHERE i.id = ?', [$id]) ?: [];
+  if (($par['status'] ?? '') === 'interno') { q('UPDATE indicacoes SET comissao = NULL WHERE id = ?', [$id]); return; }   /* venda da própria CallNet (lead frio): sem bônus */
+  q('UPDATE indicacoes SET comissao = ? WHERE id = ?', [$r['status'] === 'Instalado' ? bonus_plano($r['plano'], $r['vendido_em'] ?: $r['criado_em'], !cidade_promo((string)($par['cidade'] ?? ''))) : null, $id]);
 }
 function semana_de(string $data): array { $t = strtotime(substr($data, 0, 10)); $seg = date('Y-m-d', strtotime('-' . ((int)date('N', $t) - 1) . ' days', $t)); return [$seg, date('Y-m-d', strtotime($seg . ' +6 days'))]; }
 /* vendas da semana: só contagem (para o contador e o ranking); não muda o valor do bônus */
@@ -126,7 +131,7 @@ function hl_dados(array $p): array {
     'codigo' => $p['codigo'],
     'link' => $link, 'link_contatos' => link_contatos($id),
     'wa' => so_digitos(conf('whatsapp', '553420281071')),
-    'comissao' => min(bonus_tabela_atual()), 'planos_bonus' => array_map(fn($p, $v) => ['plano' => $p, 'valor' => $v], array_keys(bonus_tabela_atual()), array_values(bonus_tabela_atual())),
+    'comissao' => min($btab = bonus_tabela_atual(!cidade_promo((string)$p['cidade']))), 'planos_bonus' => array_map(fn($pl, $v) => ['plano' => $pl, 'valor' => $v], array_keys($btab), array_values($btab)),
     'tabela' => cidade_promo((string)$p['cidade']) ? 'promo' : 'cheia',
     /* virada da promoção: 07/12/2026 00h00 (o 600 Mega sai e o Ultra Mesh passa a R$ 130) */
     'promo_virou' => time() >= strtotime('2026-12-07 00:00:00'),

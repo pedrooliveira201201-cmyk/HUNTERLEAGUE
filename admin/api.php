@@ -90,7 +90,7 @@ case 'resumo': {
 }
 
 case 'indicacoes': {
-  $rows = all("SELECT i.*, p.codigo, COALESCE(p.loja, p.nome) AS pnome, g.pago_em AS sq_pago
+  $rows = all("SELECT i.*, p.codigo, p.cidade AS pcidade, COALESCE(p.loja, p.nome) AS pnome, g.pago_em AS sq_pago
                FROM indicacoes i JOIN parceiros p ON p.id = i.parceiro_id LEFT JOIN saques g ON g.id = i.saque_id
                WHERE i.status IN " . ETAPAS_SQL . " OR i.atualizado_em >= ?
                ORDER BY i.criado_em DESC LIMIT 600", [date('Y-m-d H:i:s', strtotime('-60 days'))]);
@@ -101,7 +101,7 @@ case 'indicacoes': {
     'criado' => dh_br($r['criado_em']), 'dias' => (int)floor((time() - strtotime($r['atualizado_em'])) / 86400),
     'bonus' => $r['status'] === 'Instalado' ? (float)$r['comissao'] : null, 'fatura' => data_br($r['fatura_em']),
     'saque' => $r['saque_id'] ? ($r['sq_pago'] ? 'pago' : 'pedido') : '', 'pago' => (bool)$r['saque_id'] || (bool)$r['fatura_em'],
-    'parceiro' => ['codigo' => $r['codigo'], 'nome' => $r['pnome']],
+    'parceiro' => ['codigo' => $r['codigo'], 'nome' => $r['pnome'], 'cidade' => (string)($r['pcidade'] ?? '')],
   ], $rows)]);
 }
 
@@ -145,7 +145,7 @@ case 'bonus': {
   json_out(['pedidos' => array_values($pedidos), 'faturas' => $faturas, 'liberados' => $liberados, 'pagos' => $pagos, 'premios' => $premios,
     'tot' => ['pedidos' => array_sum(array_column($pedidos, 'valor')), 'faturas' => array_sum(array_column($faturas, 'v')), 'liberados' => array_sum(array_column($liberados, 'v')),
               'pagos30' => array_sum(array_map(fn($x) => $x['valor'], array_filter($pagos, fn($x) => true)))],
-    'regra' => ['planos' => bonus_planos(), 'prazo' => conf('prazo_saque', 'até 3 dias úteis')]]);
+    'regra' => ['planos' => bonus_planos(), 'planos_cheia' => bonus_planos(true), 'prazo' => conf('prazo_saque', 'até 3 dias úteis')]]);
 }
 
 case 'config': {
@@ -476,6 +476,7 @@ case 'salvar_config': {
   foreach (preg_split('/\R/', $s('metas', 2000)) as $l) { [$x, $y] = array_pad(array_map('trim', explode('|', $l, 2)), 2, ''); if ((int)$x > 0 && $y !== '') $metas[] = (int)$x . '|' . mb_substr(strip_tags($y), 0, 80); }
   $v = [
     'bonus_planos' => implode('|', array_map(fn($k) => (string)max(0, (float)str_replace(',', '.', $s('bonus_pl_' . $k, 10))), array_keys(PLANOS))),
+    'bonus_planos_cheia' => implode('|', array_map(fn($k) => (string)max(0, (float)str_replace(',', '.', $s('bonus_plc_' . $k, 10))), array_keys(PLANOS))),
     'prazo_saque' => mb_substr(strip_tags($s('prazo_saque', 60)), 0, 60) ?: 'até 3 dias úteis',
     'whatsapp' => so_digitos($s('whatsapp', 20)), 'mensagem_wa' => $s('mensagem_wa', 300),
     'cidades' => implode(', ', array_filter(array_map('trim', explode(',', $s('cidades', 1000))))),
@@ -489,7 +490,7 @@ case 'salvar_config': {
     'kit_vendas' => (string)max(1, min(100, (int)$s('kit_vendas', 4) ?: 2)),
   ];
   if (!array_key_exists('kit_nome', $e)) unset($v['kit_ativo'], $v['kit_nome'], $v['kit_itens'], $v['kit_contatos'], $v['kit_vendas']);   // formulário sem a parte do kit não mexe nele
-  foreach (explode('|', $v['bonus_planos']) as $x) if ((float)$x <= 0) json_out(['erro' => 'Informe o bônus de todos os planos.'], 422);
+  foreach (array_merge(explode('|', $v['bonus_planos']), explode('|', $v['bonus_planos_cheia'])) as $x) if ((float)$x <= 0) json_out(['erro' => 'Informe o bônus de todos os planos (promocional e cheio).'], 422);
   if (strlen($v['whatsapp']) < 12 || !str_contains($v['mensagem_wa'], '{codigo}')) json_out(['erro' => 'WhatsApp com 55 + DDD, e a mensagem precisa ter {codigo}.'], 422);
   foreach ($v as $k => $x) { if (one('SELECT chave FROM config WHERE chave = ?', [$k])) q('UPDATE config SET valor = ? WHERE chave = ?', [$x, $k]); else q('INSERT INTO config (chave, valor) VALUES (?, ?)', [$k, $x]); }
   auditar($quem, 'configurações');

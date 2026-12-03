@@ -329,8 +329,10 @@ function enviar_email(string $para, string $assunto, string $html, string $texto
    O parceiro escolhe a cidade da lista Nio (formato "Araguari - MG"). Config "cidades" = "todas" ou uma lista separada por vírgula. */
 require_once __DIR__ . '/_cidades.php';
 function cidades_liberadas(): array {
+  static $abriu = false;
+  if (!$abriu && conf('cidades_v', '') !== 'brasil') { try { q("UPDATE config SET valor = 'todas' WHERE chave = 'cidades'"); q("INSERT INTO config (chave, valor) VALUES ('cidades_v', 'brasil')"); $abriu = true; } catch (Throwable $e) {} }   /* expansão Brasil (03/12/2026): abre as 323 cidades uma vez; depois a Central manda */
   $todas = array_map(fn($c) => $c[0] . ' - ' . $c[1], CIDADES_NIO);
-  $cfg = trim((string)conf('cidades', 'todas'));
+  $cfg = $abriu ? 'todas' : trim((string)conf('cidades', 'todas'));
   if ($cfg === '' || mb_strtolower($cfg) === 'todas') return $todas;
   $quer = array_map(fn($x) => mb_strtolower(trim($x)), explode(',', $cfg));
   return array_values(array_filter($todas, fn($c) => in_array(mb_strtolower($c), $quer, true) || in_array(mb_strtolower(explode(' - ', $c)[0]), $quer, true)));

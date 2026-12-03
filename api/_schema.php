@@ -132,6 +132,7 @@ const HL_CONFIG_PADRAO = [
   'whatsapp'        => '553420281071',
   'mensagem_wa'     => 'Olá! Quero saber da internet Nio Fibra. Código do parceiro: {codigo}',
   'bonus_planos'    => '55|70|85|100',
+  'bonus_planos_cheia' => '110|140|170|200',
   'prazo_saque'     => 'até 3 dias úteis',
   'cidades_promo'   => '',
   'cidades'         => 'todas',
