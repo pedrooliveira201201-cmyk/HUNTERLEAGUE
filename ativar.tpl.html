@@ -83,6 +83,13 @@ h1 span{color:var(--cyan)}
 .cp-b{height:10px;background:rgba(255,255,255,.08);margin:10px 0 16px;overflow:hidden}.cp-b i{display:block;height:100%;width:0;background:#19F7FF;transition:width .4s}
 .cprog.feito{border-color:rgba(77,240,160,.5)}.cprog.feito .cp-b i{background:#4DF0A0}.cprog.feito .cp-t span{color:#4DF0A0}
 .cprog .go{margin-top:0}.cprog .help{margin:12px 0 0}
+.meu{margin:8px 0 6px;padding:20px 16px;text-align:center;border:1.5px solid var(--cyan);background:linear-gradient(140deg,rgba(25,247,255,.12),rgba(8,12,13,.7))}
+.meu small{display:block;font:800 12px Montserrat,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--cyan)}
+.meu b{display:block;margin:8px 0 4px;font:900 44px/1 "Big Shoulders Display",Impact,sans-serif;letter-spacing:.04em;color:#fff}
+.meu > span{display:block;color:var(--mute);font-size:13.5px}
+.meu .go{margin-top:16px}.meu .help{margin:12px 0 0;text-align:left}
+.ou{margin:26px 0 0;padding-top:18px;border-top:1px solid var(--edge);color:var(--mute);font-size:14px;font-weight:700}
+.com-meu #ler{height:52px;font-size:17px;background:none;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--edge)}
 </style>
 </head>
 <body>
@@ -113,8 +120,16 @@ h1 span{color:var(--cyan)}
  <section class="tela" id="t-ativar">
   <span class="tag">Cadastro aprovado</span>
   <h1>Falta <span>1 passo</span></h1>
-  <p class="lead"><span id="n2">Parceiro</span>, ative agora o seu código de parceiro lendo o QR Code do seu kit de ativação.</p>
-  <p class="help" style="margin:-4px 0 14px">Ative <b>na sua loja</b> e permita a localização: é assim que a sua loja aparece no mapa da CallNet.</p>
+  <p class="lead" id="at-lead"><span id="n2">Parceiro</span>, ative agora o seu código de parceiro lendo o QR Code do seu kit de ativação.</p>
+  <div class="meu" id="meu" hidden>
+   <small>Seu código de parceiro</small>
+   <b id="meu-c">HL-XXX-0001</b>
+   <span>Também chegou no seu WhatsApp.</span>
+   <button class="go" type="button" id="meu-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span id="meu-t">Ativar meu código</span></button>
+   <p class="help">Se você tem loja, ative de dentro dela e permita a localização: assim a loja aparece no mapa da CallNet.</p>
+  </div>
+  <p class="ou" id="ou" hidden>Recebeu adesivo ou placa da CallNet? Pode ler o QR da peça:</p>
+  <p class="help" id="at-loja" style="margin:-4px 0 14px">Ative <b>na sua loja</b> e permita a localização: é assim que a sua loja aparece no mapa da CallNet.</p>
   <div class="peca"><svg viewBox="0 0 86 86" aria-hidden="true"><rect x="6" y="4" width="74" height="78" fill="#0E2328" stroke="#19F7FF" stroke-width="2"/><g fill="#19F7FF"><rect x="16" y="14" width="16" height="16"/><rect x="54" y="14" width="16" height="16"/><rect x="16" y="50" width="16" height="16"/><rect x="38" y="22" width="6" height="6"/><rect x="44" y="34" width="6" height="6"/><rect x="38" y="44" width="6" height="6"/><rect x="54" y="44" width="6" height="6"/><rect x="62" y="56" width="8" height="8"/><rect x="44" y="58" width="6" height="6"/></g><rect x="20" y="18" width="8" height="8" fill="#0E2328"/><rect x="58" y="18" width="8" height="8" fill="#0E2328"/><rect x="20" y="54" width="8" height="8" fill="#0E2328"/><path d="M16 74h54" stroke="#AEFCFF" stroke-width="3"/></svg>
    <div><b>Adesivo A3 ou placa A4</b><small>O QR que a equipe colou na sua porta ou entregou para o seu carro. O código está impresso embaixo do QR.</small></div></div>
   <button class="go" type="button" id="ler"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10"/></svg>Ativar QR Code</button>
@@ -169,7 +184,7 @@ h1 span{color:var(--cyan)}
  if (HL.estado === 'analise') {
   const ver = () => fetch('/api/status.php', { cache:'no-store' }).then(r => r.json()).then(j => {
    if (j.minimo !== undefined && HL.minimo) contatos(j.contatos, j.minimo);
-   if (j.estado === 'ativar') { mostra('ativar'); avisar(); return; }
+   if (j.estado === 'ativar') { if (j.reservado) meu(j.reservado); mostra('ativar'); avisar(); return; }
    if (j.estado === 'ativo') { location.href = '/app'; return; }
    setTimeout(ver, 15000);
   }).catch(() => setTimeout(ver, 30000));
@@ -191,18 +206,27 @@ h1 span{color:var(--cyan)}
   const t = setTimeout(() => ok({}), 9000);
   navigator.geolocation.getCurrentPosition(p => { clearTimeout(t); ok({ lat:p.coords.latitude, lng:p.coords.longitude, acc:p.coords.accuracy }); }, () => { clearTimeout(t); ok({}); }, { enableHighAccuracy:true, timeout:8500, maximumAge:60000 });
  });
- const ativar = async cod => {
+ const ativar = async (cod, b) => {
   err(''); parar();
-  const b = $('#usar'); b.disabled = true; b.textContent = 'Pegando a localização da loja…';
+  b = b || $('#usar'); const txt0 = b.textContent; b.disabled = true; b.textContent = 'Pegando a localização…';
   const g = await lugar(); b.textContent = 'Ativando…';
   fetch('/api/qr-ativar.php', { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify(Object.assign({ codigo:cod }, g)) })
    .then(r => r.json()).then(j => {
-    b.disabled = false; b.textContent = 'Ativar com este código';
+    b.disabled = false; b.textContent = txt0;
     if (j.ok) { $('#okcod').textContent = j.codigo; mostra('ok'); try { navigator.vibrate && navigator.vibrate(200); } catch (e) {} return; }
     if (j.codigo) { location.href = '/app'; return; }
     err(j.erro || 'Não deu para ativar. Tente de novo.');
-   }).catch(() => { b.disabled = false; b.textContent = 'Ativar com este código'; err('Sem conexão. Confira a internet e tente de novo.'); });
+   }).catch(() => { b.disabled = false; b.textContent = txt0; err('Sem conexão. Confira a internet e tente de novo.'); });
  };
+ /* código digital que a CallNet mandou na aprovação: um toque e ativa */
+ const meu = c => {
+  if (!c) return; HL.reservado = c;
+  $('#meu').hidden = false; $('#ou').hidden = false; $('#at-loja').hidden = true; $('#meu-c').textContent = c;
+  $('#at-lead').textContent = `${HL.nome}, seu cadastro foi aprovado! Toque no botão para ativar o seu código.`;
+  document.body.classList.add('com-meu');
+ };
+ meu(HL.reservado);
+ $('#meu-go').onclick = () => ativar(HL.reservado, $('#meu-t'));
  $('#usar').onclick = () => { const v = $('#cod').value.trim(); if (!v) { err('Digite o código impresso embaixo do QR.'); $('#cod').focus(); return; } ativar(v); };
  $('#cod').addEventListener('keydown', e => { if (e.key === 'Enter') $('#usar').click(); });
  $('#ler').onclick = async () => {

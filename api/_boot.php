@@ -262,6 +262,14 @@ function qr_codigo_lido(string $txt): string {
   return strtoupper(mb_substr((string)preg_replace('/[^A-Za-z0-9-]/', '', $txt), 0, 16));
 }
 /* parceiro dono de um código (o código do parceiro é o do QR que ele ativou) */
+/* código digital: na aprovação a CallNet já manda o código do parceiro no WhatsApp; ele ativa digitando no app
+   (quem recebeu adesivo ou placa pode ler o QR da peça no lugar). O código fica reservado só para ele. */
+function codres_migrar(): void {
+  if (conf('codres_v', '') === '1') return;
+  try { db()->exec('ALTER TABLE parceiros ADD COLUMN codigo_reservado VARCHAR(16) NULL'); } catch (Throwable $e) {}
+  conf_set('codres_v', '1');
+}
+function codigo_reservado_de(string $c): ?array { codres_migrar(); return $c === '' ? null : one('SELECT * FROM parceiros WHERE codigo_reservado = ? AND codigo IS NULL', [strtoupper($c)]); }
 function parceiro_por_codigo(string $c): ?array { return $c === '' ? null : one('SELECT * FROM parceiros WHERE codigo = ?', [strtoupper($c)]); }
 
 /* Cliente já indicado? Bloqueia se já foi instalado (por qualquer parceiro) ou se foi indicado

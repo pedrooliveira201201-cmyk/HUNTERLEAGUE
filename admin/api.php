@@ -412,17 +412,22 @@ case 'parceiro': {
     $min = contatos_minimo(); $nc = contatos_enviados((int)$p['id']);
     if (!$p['codigo'] && $nc < $min) json_out(['erro' => primeiro_nome($p['nome']) . " ainda não mandou os {$min} contatos: tem {$nc}. Faltam " . ($min - $nc) . '. Mande o link de contatos para ele ou lance a lista à mão.'], 422);
     /* o código do parceiro nasce quando ele ativa o QR da peça (adesivo A3 ou placa A4) no app */
-    q('UPDATE parceiros SET status = ?, aprovado_em = ?, aprovado_por = ? WHERE id = ?', ['ativo', agora(), $a['usuario'], $p['id']]);
-    auditar($quem, 'aprovou parceiro', $p['codigo'] ?: $p['doc'], $p['nome']);
+    codres_migrar();
+    $res = $p['codigo'] ? '' : ((string)($p['codigo_reservado'] ?? '') ?: novo_codigo((string)$p['cidade']));
+    q('UPDATE parceiros SET status = ?, aprovado_em = ?, aprovado_por = ?, codigo_reservado = ? WHERE id = ?', ['ativo', agora(), $a['usuario'], $res !== '' ? $res : null, $p['id']]);
+    auditar($quem, 'aprovou parceiro', $p['codigo'] ?: ($res ?: $p['doc']), $p['nome']);
     $nome = primeiro_nome($p['nome']);
-    $txt = "Olá, {$nome}! Seu cadastro no Hunter League foi aprovado. Abra o app e toque em \"Ativar QR Code\" para ler o QR do seu kit de ativação: " . rtrim((string)conf('site_url', 'https://www.hunterleague.com.br'), '/') . '/app';
+    $url = rtrim((string)conf('site_url', 'https://www.hunterleague.com.br'), '/') . '/app';
+    $txt = $p['codigo'] ? "Olá, {$nome}! Seu cadastro no Hunter League foi aprovado de novo. Seu código continua {$p['codigo']}. Abra o app: {$url}"
+      : "🐺 *Bem-vindo à Hunter League, {$nome}!*\n\nSeu cadastro foi *aprovado* ✅\n\nSeu código de parceiro é:\n*{$res}*\n\nPara ativar:\n1️⃣ Abra o app: {$url}\n2️⃣ Toque em *Ativar meu código*\n3️⃣ Pronto! Seu link e seu QR ficam liberados para indicar.\n\nCada cliente instalado = *100% do valor do plano* no seu Pix 💰\n\nQualquer dúvida, é só chamar aqui. Boa caçada! 🎯\n_Equipe CallNet_";
     $mail = false;
     if ($p['email'] && email_configurado()) {
-      try { enviar_email($p['email'], 'Hunter League: cadastro aprovado', '<p>' . h($txt) . '</p>', $txt); $mail = true; }
+      $txm = str_replace(['*', '_'], '', $txt);
+      try { enviar_email($p['email'], 'Hunter League: cadastro aprovado', '<p>' . nl2br(h($txm)) . '</p>', $txm); $mail = true; }
       catch (Throwable $x) { auditar('sistema', 'e-mail de aprovação falhou', $p['doc'], mb_substr($x->getMessage(), 0, 180)); }
     }
     json_out(['ok' => true, 'codigo' => $p['codigo'], 'wa' => 'https://wa.me/55' . $p['whatsapp'] . '?text=' . rawurlencode($txt),
-      'msg' => $p['codigo'] ? "Aprovado de novo. Código {$p['codigo']}." : "Aprovado. Agora {$nome} entra no app e ativa o QR do adesivo." . ($mail ? ' O aviso foi por e-mail.' : '') . ' Avise também no WhatsApp.']);
+      'msg' => $p['codigo'] ? "Aprovado de novo. Código {$p['codigo']}." : "Aprovado. O código de {$nome} é {$res}: ele ativa digitando no app (ou lendo o QR da peça, se recebeu)." . ($mail ? ' O aviso foi por e-mail.' : '') . ' Avise também no WhatsApp.']);
   }
   if (in_array($o, ['recusar', 'bloquear', 'desfiliar', 'reativar'], true)) {
     if ($o === 'reativar' && !$p['aprovado_em']) json_out(['erro' => 'Use Aprovar para este cadastro.'], 422);

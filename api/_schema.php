@@ -29,6 +29,7 @@ function hl_schema(string $driver): array {
   cidade VARCHAR(60) NOT NULL,
   pix VARCHAR(120) NULL,
   codigo VARCHAR(16) NULL UNIQUE,
+  codigo_reservado VARCHAR(16) NULL,
   status VARCHAR(12) NOT NULL DEFAULT 'pendente',
   nivel VARCHAR(20) NOT NULL DEFAULT 'Recruta',
   senha_hash VARCHAR(255) NOT NULL,
