@@ -120,7 +120,7 @@ case 'parceiros': {
     'email' => $p['email'] ?? '', 'cidade' => $p['cidade'], 'pix' => $p['pix'], 'codigo' => $p['codigo'], 'status' => $p['status'], 'nivel' => $p['nivel'],
     'desde' => data_br($p['criado_em']), 'termo' => 'v' . $p['termo_versao'] . ' em ' . data_br($p['termo_aceito_em']), 'obs' => $p['obs'] ?? '',
     'sem_ind' => $p['status'] === 'ativo' ? dias_desde($p['ultima'] ?: $p['aprovado_em']) : null, 'ultima' => data_br($p['ultima']),
-    'sem_qr' => $p['status'] === 'ativo' && !$p['codigo'], 'leit' => (int)$p['nleit'], 'ind' => (int)$p['ninds'], 'inst' => (int)$p['ninst'], 'link' => $p['codigo'] ? link_parceiro($p['codigo']) : '', 'link_contatos' => in_array($p['status'], ['ativo', 'pendente'], true) ? link_contatos((int)$p['id']) : '',
+    'sem_qr' => $p['status'] === 'ativo' && !$p['codigo'], 'leit' => (int)$p['nleit'], 'ind' => (int)$p['ninds'], 'cmin' => contatos_minimo(), 'inst' => (int)$p['ninst'], 'link' => $p['codigo'] ? link_parceiro($p['codigo']) : '', 'link_contatos' => in_array($p['status'], ['ativo', 'pendente'], true) ? link_contatos((int)$p['id']) : '',
   ], $rows)]);
 }
 
@@ -409,6 +409,8 @@ case 'parceiro': {
   if (!$p) json_out(['erro' => 'Parceiro não encontrado.'], 404);
   $o = $s('o', 20); $alvo = $p['codigo'] ?: $p['doc'];
   if ($o === 'aprovar' && in_array($p['status'], ['pendente', 'recusado'], true)) {
+    $min = contatos_minimo(); $nc = contatos_enviados((int)$p['id']);
+    if (!$p['codigo'] && $nc < $min) json_out(['erro' => primeiro_nome($p['nome']) . " ainda não mandou os {$min} contatos: tem {$nc}. Faltam " . ($min - $nc) . '. Mande o link de contatos para ele ou lance a lista à mão.'], 422);
     /* o código do parceiro nasce quando ele ativa o QR da peça (adesivo A3 ou placa A4) no app */
     q('UPDATE parceiros SET status = ?, aprovado_em = ?, aprovado_por = ? WHERE id = ?', ['ativo', agora(), $a['usuario'], $p['id']]);
     auditar($quem, 'aprovou parceiro', $p['codigo'] ?: $p['doc'], $p['nome']);

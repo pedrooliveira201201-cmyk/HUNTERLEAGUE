@@ -230,6 +230,10 @@ function contatos_segredo(): string {
   return $s;
 }
 function contatos_chave(int $pid): string { return substr(hash_hmac('sha256', 'contatos:' . $pid, contatos_segredo()), 0, 16); }
+/* para ativar a conta, o parceiro novo manda os contatos primeiro: só contam os que entraram como indicação dele
+   (repetido, cliente da casa ou já indicado por outro não conta). Quem já tem o QR ativado não passa por isso. */
+function contatos_minimo(): int { return max(0, (int)conf('contatos_minimo', '20')); }
+function contatos_enviados(int $pid): int { $r = one('SELECT COUNT(*) AS n FROM indicacoes WHERE parceiro_id = ?', [$pid]); return (int)($r['n'] ?? 0); }
 function link_contatos(int $pid): string { return rtrim(conf('site_url', 'https://www.hunterleague.com.br'), '/') . '/contatos/' . $pid . '-' . contatos_chave($pid); }
 function link_parceiro(string $codigo): string { return rtrim(conf('site_url', 'https://www.hunterleague.com.br'), '/') . '/i/' . $codigo; }
 

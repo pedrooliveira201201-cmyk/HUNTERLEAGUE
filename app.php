@@ -7,7 +7,8 @@ $p = parceiro_sessao();
 if (!$p) { header('Location: /', true, 302); exit; }
 /* antes do portal: cadastro em análise, ou aprovado sem o QR da peça ativado → tela única de espera/ativação */
 if ($p['status'] !== 'ativo' || !$p['codigo']) {
-  $boot = ['estado' => $p['status'] === 'pendente' ? 'analise' : 'ativar', 'nome' => primeiro_nome($p['nome'])];
+  $boot = ['estado' => $p['status'] === 'pendente' ? 'analise' : 'ativar', 'nome' => primeiro_nome($p['nome']),
+    'contatos' => contatos_enviados((int)$p['id']), 'minimo' => contatos_minimo(), 'link_contatos' => link_contatos((int)$p['id'])];
   header('Content-Type: text/html; charset=utf-8');
   header('Cache-Control: no-store');
   header('X-Frame-Options: DENY');

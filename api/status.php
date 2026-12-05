@@ -6,4 +6,5 @@ require __DIR__ . '/_boot.php';
 header('Cache-Control: no-store');
 $p = parceiro_sessao();
 if (!$p) json_out(['erro' => 'Entre de novo.'], 401);
-json_out(['ok' => true, 'estado' => $p['status'] === 'pendente' ? 'analise' : (!$p['codigo'] ? 'ativar' : 'ativo'), 'codigo' => $p['codigo']]);
+json_out(['ok' => true, 'estado' => $p['status'] === 'pendente' ? 'analise' : (!$p['codigo'] ? 'ativar' : 'ativo'), 'codigo' => $p['codigo'],
+  'contatos' => contatos_enviados((int)$p['id']), 'minimo' => contatos_minimo()]);

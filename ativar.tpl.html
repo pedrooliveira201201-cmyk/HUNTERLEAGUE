@@ -77,6 +77,12 @@ h1 span{color:var(--cyan)}
 .okc .cod{display:inline-block;margin-top:14px;padding:8px 14px;background:#0A1A1D;border:1.5px solid var(--cyan);font:900 26px "Big Shoulders Display",Impact,sans-serif;letter-spacing:.04em;color:var(--cyan)}
 .okc p{color:var(--silver)}
 .rod{margin-top:34px;text-align:center;color:#5E676D;font-size:12.5px}
+.cprog{margin:6px 0 22px;padding:18px 16px;border:1px solid rgba(25,247,255,.35);background:linear-gradient(140deg,rgba(25,247,255,.10),rgba(11,16,19,.6))}
+.cprog[hidden]{display:none}
+.cp-t{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:15px}.cp-t span{color:var(--mute,#8A949B);font-size:13px;font-weight:700}
+.cp-b{height:10px;background:rgba(255,255,255,.08);margin:10px 0 16px;overflow:hidden}.cp-b i{display:block;height:100%;width:0;background:#19F7FF;transition:width .4s}
+.cprog.feito{border-color:rgba(77,240,160,.5)}.cprog.feito .cp-b i{background:#4DF0A0}.cprog.feito .cp-t span{color:#4DF0A0}
+.cprog .go{margin-top:0}.cprog .help{margin:12px 0 0}
 </style>
 </head>
 <body>
@@ -86,15 +92,21 @@ h1 span{color:var(--cyan)}
  <!-- 1. em análise -->
  <section class="tela" id="t-analise" aria-live="polite">
   <span class="tag">Cadastro recebido</span>
-  <h1>Em análise, <span id="n1">parceiro</span></h1>
-  <p class="lead">A CallNet está conferindo os seus dados. Pode levar alguns minutos. Deixe esta tela aberta: ela muda sozinha quando liberar.</p>
+  <h1 id="an-h">Falta pouco, <span id="n1">parceiro</span></h1>
+  <p class="lead" id="an-lead">Para ativar a sua conta, o primeiro passo é mandar <b><span class="cmin">20</span> contatos</b> de pessoas próximas que podem querer internet fibra. <b>Cada um que contratar vira bônus para você.</b></p>
+  <div class="cprog" id="cprog">
+   <div class="cp-t"><b><span id="cp-n">0</span> de <span class="cmin">20</span> contatos</b><span id="cp-f">faltam 20</span></div>
+   <div class="cp-b"><i id="cp-i"></i></div>
+   <a class="go" id="cp-go" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.5 3.3-5.5 6.5-5.5s5.9 2 6.5 5.5M17 8h5M19.5 5.5v5"/></svg><span id="cp-gt">Enviar meus contatos</span></a>
+   <p class="help">Escolha na agenda do celular. Só contam números novos: repetido, quem já é cliente ou quem outro parceiro já indicou não entra na conta.</p>
+  </div>
   <ol class="passos">
    <li class="ok"><span class="n">✓</span><div><b>Cadastro feito</b><small>Seus dados e o contrato aceito.</small></div></li>
-   <li class="ag"><span class="n">2</span><div><b>Análise da CallNet</b><small>Conferindo agora. Você recebe o aviso por e-mail e no WhatsApp.</small></div></li>
-   <li><span class="n">3</span><div><b>Ativar o QR Code</b><small>Você lê o QR da peça que recebeu na visita.</small></div></li>
-   <li><span class="n">4</span><div><b>Portal do parceiro liberado</b><small>Seu código, seu link, suas indicações e seus ganhos.</small></div></li>
+   <li id="ps-c" class="ag"><span class="n">2</span><div><b>Enviar <span class="cmin">20</span> contatos</b><small>Obrigatório para ativar a conta.</small></div></li>
+   <li id="ps-a"><span class="n">3</span><div><b>Análise da CallNet</b><small>A CallNet confere os seus dados. Você recebe o aviso por e-mail e no WhatsApp.</small></div></li>
+   <li><span class="n">4</span><div><b>Ativar o QR Code</b><small>Você lê o QR da peça que recebeu na visita.</small></div></li>
+   <li><span class="n">5</span><div><b>Portal do parceiro liberado</b><small>Seu código, seu link, suas indicações e seus ganhos.</small></div></li>
   </ol>
-  <p class="aviso">Enquanto isso, mande para o nosso WhatsApp os contatos das pessoas próximas que podem querer internet fibra. <b>Cada um que contratar vira bônus para você.</b></p>
  </section>
 
  <!-- 2. aprovado: ativar o QR -->
@@ -126,7 +138,7 @@ h1 span{color:var(--cyan)}
   <a class="go" href="/app">Abrir meu portal</a>
  </section>
 
- <p class="rod">CALLNET BRASIL BPO LTDA · Parceira oficial Nio Fibra</p>
+ <p class="rod">CALLNET BRASIL BPO LTDA</p>
 </main>
 <script>
 {
@@ -135,12 +147,28 @@ h1 span{color:var(--cyan)}
  const telas = { analise:'#t-analise', ativar:'#t-ativar', ok:'#t-ok' };
  const mostra = e => { for (const [k, s] of Object.entries(telas)) $(s).classList.toggle('on', k === e); scrollTo(0, 0); };
  $('#n1').textContent = HL.nome; $('#n2').textContent = HL.nome;
+ /* 1º passo da conta nova: mandar os contatos (só os que entraram contam) */
+ const contatos = (n, min) => {
+  min = +min || 0; n = +n || 0; const ok = n >= min, falta = Math.max(0, min - n);
+  document.querySelectorAll('.cmin').forEach(e => e.textContent = min);
+  $('#cp-n').textContent = Math.min(n, min); $('#cp-f').textContent = ok ? 'completo ✓' : `faltam ${falta}`;
+  $('#cp-i').style.width = (min ? Math.min(100, n / min * 100) : 100) + '%';
+  $('#ps-c').className = ok ? 'ok' : 'ag'; $('#ps-c .n').textContent = ok ? '✓' : '2'; $('#ps-a').className = ok ? 'ag' : '';
+  $('#cprog').classList.toggle('feito', ok);
+  $('#cp-gt').textContent = ok ? 'Enviar mais contatos' : 'Enviar meus contatos';
+  $('#an-h').firstChild.textContent = ok ? 'Em análise, ' : 'Falta pouco, ';
+  $('#an-lead').innerHTML = ok ? 'Contatos recebidos! Agora a CallNet confere os seus dados. Deixe esta tela aberta: ela muda sozinha quando liberar.' : `Para ativar a sua conta, o primeiro passo é mandar <b>${min} contatos</b> de pessoas próximas que podem querer internet fibra. <b>Cada um que contratar vira bônus para você.</b>`;
+ };
+ if (HL.link_contatos) $('#cp-go').href = HL.link_contatos;
+ if (!HL.minimo) { $('#cprog').hidden = true; $('#ps-c').hidden = true; }
+ contatos(HL.contatos, HL.minimo);
  mostra(HL.estado);
  $('#sair').onclick = () => fetch('/api/sair.php', { method:'POST' }).finally(() => location.href = '/');
 
  // 1. em análise: confere de tempos em tempos e muda sozinha quando a CallNet aprovar
  if (HL.estado === 'analise') {
   const ver = () => fetch('/api/status.php', { cache:'no-store' }).then(r => r.json()).then(j => {
+   if (j.minimo !== undefined && HL.minimo) contatos(j.contatos, j.minimo);
    if (j.estado === 'ativar') { mostra('ativar'); avisar(); return; }
    if (j.estado === 'ativo') { location.href = '/app'; return; }
    setTimeout(ver, 15000);
